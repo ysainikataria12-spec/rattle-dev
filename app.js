@@ -124,9 +124,9 @@ function initHalftoneSky() {
 
   const wordDots = sampleWordDots('YOGENDRA');
   const clouds = [
-    { x: 0.24, y: 0.24, rx: 140, ry: 82, speed: 0.005, morph: 0, touchHoldUntil: 0 },
-    { x: 0.76, y: 0.20, rx: 130, ry: 72, speed: 0.004, morph: 0, touchHoldUntil: 0 },
-    { x: 0.76, y: 0.70, rx: 125, ry: 66, speed: 0.006, morph: 0, touchHoldUntil: 0 }
+    { x: 0.22, y: 0.25, rx: 140, ry: 82, phase: 0.0, morph: 0, touchHoldUntil: 0 },
+    { x: 0.78, y: 0.22, rx: 130, ry: 72, phase: 2.1, morph: 0, touchHoldUntil: 0 },
+    { x: 0.78, y: 0.72, rx: 125, ry: 66, phase: 4.2, morph: 0, touchHoldUntil: 0 }
   ].map((c) => {
     const baseDots = buildCloudDots(c.rx, c.ry, 12);
     const count = Math.max(baseDots.length, wordDots.length);
@@ -166,12 +166,11 @@ function initHalftoneSky() {
     const wordScale = W < 540 ? 0.62 : (W < 820 ? 0.82 : 1.0);
 
     for (const c of clouds) {
-      if (c.morph < 0.25 && !reduced) {
-        c.x = ((c.x + c.speed * 0.004) % 1.24);
-        if (c.x > 1.12) c.x = -0.12;
-      }
-      const rawCx = c.x * W;
-      const rawCy = c.y * H + Math.sin(t + c.rx) * 6 * (1 - c.morph);
+      // Gentle balloon-like vertical float in place (no horizontal drifting across screen)
+      const floatY = reduced ? 0 : Math.sin(t * 1.5 + c.phase) * 11 * (1 - c.morph * 0.7);
+      const swayX = reduced ? 0 : Math.cos(t * 0.9 + c.phase) * 3 * (1 - c.morph);
+      const rawCx = c.x * W + swayX;
+      const rawCy = c.y * H + floatY;
       const margin = 235 * wordScale;
       c.cx = c.morph > 0.05 ? Math.max(margin, Math.min(W - margin, rawCx)) : rawCx;
       c.cy = rawCy;
@@ -935,23 +934,47 @@ function boot() {
     }
   });
 
-  // Auto-hide top navbar on scroll down, reveal smoothly on scroll up
+  // Auto-hide top navbar on scroll down, reveal smoothly on scroll up (works on all desktop, tablet & mobile devices)
   const navbarEl = document.querySelector('.navbar');
   const drawerEl = document.getElementById('mobile-drawer');
-  let lastScrollY = window.scrollY || 0;
-  window.addEventListener('scroll', () => {
-    const y = window.scrollY || 0;
+  const getScrollTop = () => Math.max(window.scrollY || 0, document.documentElement.scrollTop || 0, document.body.scrollTop || 0);
+  let lastScrollY = getScrollTop();
+
+  const onScrollChange = () => {
+    const y = getScrollTop();
     const delta = y - lastScrollY;
-    if (drawerEl && drawerEl.classList.contains('open')) {
+    if (y <= 24) {
       navbarEl?.classList.remove('nav-hidden');
-    } else if (y <= 36) {
-      navbarEl?.classList.remove('nav-hidden');
-    } else if (delta > 6 && y > 64) {
+    } else if (delta > 3 && y > 40) {
       navbarEl?.classList.add('nav-hidden');
-    } else if (delta < -6) {
+      drawerEl?.classList.remove('open');
+    } else if (delta < -3) {
       navbarEl?.classList.remove('nav-hidden');
     }
     lastScrollY = y;
+  };
+  window.addEventListener('scroll', onScrollChange, { passive: true });
+  document.addEventListener('scroll', onScrollChange, { passive: true });
+  window.addEventListener('wheel', (e) => {
+    const y = getScrollTop();
+    if (e.deltaY > 4 && y > 20) {
+      navbarEl?.classList.add('nav-hidden');
+      drawerEl?.classList.remove('open');
+    } else if (e.deltaY < -4) {
+      navbarEl?.classList.remove('nav-hidden');
+    }
+  }, { passive: true });
+  let touchStartY = 0;
+  window.addEventListener('touchstart', (e) => { touchStartY = e.touches[0]?.clientY ?? 0; }, { passive: true });
+  window.addEventListener('touchmove', (e) => {
+    const cy = e.touches[0]?.clientY ?? touchStartY;
+    const diff = touchStartY - cy;
+    if (diff > 14 && getScrollTop() > 20) {
+      navbarEl?.classList.add('nav-hidden');
+      drawerEl?.classList.remove('open');
+    } else if (diff < -14) {
+      navbarEl?.classList.remove('nav-hidden');
+    }
   }, { passive: true });
 
   // Seed initial History API state so Back/Forward never loses Home or closes the tab
