@@ -324,6 +324,7 @@ function renderRouteView(target, restoreSnap = null) {
     }
   });
   document.getElementById('mobile-drawer').classList.remove('open');
+  document.querySelector('.navbar')?.classList.remove('nav-hidden');
 
   // Restore saved UI state when navigating via Back/Forward
   const snap = restoreSnap || state.routeCache[target];
@@ -361,6 +362,7 @@ function setRoute(route, { push = true, restoreSnap = null } = {}) {
   if (push) {
     if (target === state.route) {
       document.getElementById('mobile-drawer').classList.remove('open');
+  document.querySelector('.navbar')?.classList.remove('nav-hidden');
       return;
     }
     // Save current page state into the current history entry before pushing next
@@ -932,6 +934,25 @@ function boot() {
       setRoute(idxItems[spotIdx].dataset.route);
     }
   });
+
+  // Auto-hide top navbar on scroll down, reveal smoothly on scroll up
+  const navbarEl = document.querySelector('.navbar');
+  const drawerEl = document.getElementById('mobile-drawer');
+  let lastScrollY = window.scrollY || 0;
+  window.addEventListener('scroll', () => {
+    const y = window.scrollY || 0;
+    const delta = y - lastScrollY;
+    if (drawerEl && drawerEl.classList.contains('open')) {
+      navbarEl?.classList.remove('nav-hidden');
+    } else if (y <= 36) {
+      navbarEl?.classList.remove('nav-hidden');
+    } else if (delta > 6 && y > 64) {
+      navbarEl?.classList.add('nav-hidden');
+    } else if (delta < -6) {
+      navbarEl?.classList.remove('nav-hidden');
+    }
+    lastScrollY = y;
+  }, { passive: true });
 
   // Seed initial History API state so Back/Forward never loses Home or closes the tab
   const initialRoute = parseRouteFromLocation();
