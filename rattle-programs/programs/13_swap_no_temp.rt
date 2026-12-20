@@ -1,0 +1,19 @@
+#![targets("x86_64-linux")]
+
+#[total]
+pub fn swap_xor(x: &mut u64, y: &mut u64)
+    ensures { (x.new ≡ y.old) × (y.new ≡ x.old) }
+{
+    *x = *x ^ *y;
+    *y = *x ^ *y;
+    *x = *x ^ *y;
+}
+
+#[unconfined]
+fn main() {
+    let mut x: u64 = 7;
+    let mut y: u64 = 13;
+    print!("Before: x={}, y={} | ", x, y);
+    swap_xor(&mut x, &mut y);
+    println!("After: x={}, y={}", x, y);
+}

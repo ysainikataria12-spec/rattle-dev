@@ -1,0 +1,21 @@
+// Native Rattle Calculator: Factorial (0 <= n <= 20 for u64)
+#![dialect(Rust)]
+
+fn calc_factorial(n: u64) -> u64 {
+    let mut acc: u64 = 1;
+    let mut i: u64 = 2;
+    while i <= n {
+        acc *= i;
+        i += 1;
+    }
+    acc
+}
+
+fn main() {
+    let n: i64 = {{A}};
+    if n < 0 || n > 20 {
+        println!("Error: factorial domain for u64 is 0..=20");
+    } else {
+        println!("{}", calc_factorial(n as u64));
+    }
+}

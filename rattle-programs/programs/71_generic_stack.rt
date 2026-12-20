@@ -1,0 +1,24 @@
+#![targets("x86_64-linux")]
+
+#[derive(Drop)]
+pub struct GenericStack<T: Drop> {
+    data: Vec<T>,
+}
+
+impl<T: Drop> GenericStack<T> {
+    #[total]
+    pub fn new() -> GenericStack<T> { GenericStack { data: Vec::new() } }
+
+    #[total]
+    pub fn push(&mut self, item: T) { self.data.push(item); }
+
+    #[total]
+    pub fn pop(&mut self) -> Option<T> { self.data.pop() }
+}
+
+#[unconfined]
+fn main() {
+    let mut s: GenericStack<u64> = GenericStack::new();
+    s.push(100); s.push(200); s.push(300);
+    println!("Popped: {:?}", s.pop());
+}

@@ -1,0 +1,12 @@
+#![dialect(Rust)]
+
+#[derive(Debug)]
+enum MathError { DivideByZero }
+
+fn checked_div(a: i64, b: i64) -> Result<i64, MathError> {
+    if b == 0 { Err(MathError::DivideByZero) } else { Ok(a / b) }
+}
+
+fn main() {
+    println!("{:?} | {:?}", checked_div(100, 4), checked_div(100, 0));
+}

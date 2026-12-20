@@ -1,0 +1,16 @@
+#![dialect(Rust)]
+
+fn factorial(n: u64) -> u64 {
+    let mut acc: u64 = 1;
+    let mut i: u64 = 2;
+    while i <= n {
+        acc *= i;
+        i += 1;
+    }
+    acc
+}
+
+fn main() {
+    let n = 10;
+    println!("{}! = {}", n, factorial(n));
+}

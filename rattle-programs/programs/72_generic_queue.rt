@@ -1,0 +1,35 @@
+#![targets("x86_64-linux")]
+
+#[derive(Drop)]
+pub struct GenericQueue<T: Drop> {
+    inbox: Vec<T>,
+    outbox: Vec<T>,
+}
+
+impl<T: Drop> GenericQueue<T> {
+    #[total]
+    pub fn new() -> GenericQueue<T> {
+        GenericQueue { inbox: Vec::new(), outbox: Vec::new() }
+    }
+
+    #[total]
+    pub fn enqueue(&mut self, item: T) {
+        self.inbox.push(item);
+    }
+
+    pub fn dequeue(&mut self) -> Option<T> {
+        if self.outbox.len() == 0 {
+            while let Some(v) = self.inbox.pop() {
+                self.outbox.push(v);
+            }
+        }
+        self.outbox.pop()
+    }
+}
+
+#[unconfined]
+fn main() {
+    let mut q: GenericQueue<u64> = GenericQueue::new();
+    q.enqueue(10); q.enqueue(20); q.enqueue(30);
+    println!("Dequeued: {:?}, {:?}", q.dequeue(), q.dequeue());
+}

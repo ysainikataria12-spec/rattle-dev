@@ -1,0 +1,9 @@
+#![dialect(Rust)]
+
+use std::io::{self, Write};
+
+fn main() -> io::Result<()> {
+    let text = "Hello, Rattle! Write code. Prove correctness.\n";
+    io::stdout().write_all(text.as_bytes())?;
+    Ok(())
+}

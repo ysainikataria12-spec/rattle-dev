@@ -1,0 +1,9 @@
+#![dialect(Rust)]
+
+fn main() {
+    let arr = [10, 20, 30, 40, 50];
+    for (idx, val) in arr.iter().enumerate() {
+        print!("[{}]={} ", idx, val);
+    }
+    println!();
+}

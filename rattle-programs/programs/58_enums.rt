@@ -1,0 +1,21 @@
+#![targets("x86_64-linux")]
+
+#[derive(Drop)]
+pub enum Shape {
+    Square(u32),
+    Rect { w: u32, h: u32 },
+}
+
+#[total]
+pub fn area(s: &Shape) -> u64 {
+    match s {
+        Shape::Square(a) => (*a as u64) * (*a as u64),
+        Shape::Rect { w, h } => (*w as u64) * (*h as u64),
+    }
+}
+
+#[unconfined]
+fn main() {
+    let r = Shape::Rect { w: 6, h: 8 };
+    println!("Rectangle area: {}", area(&r));
+}

@@ -1,0 +1,10 @@
+#![dialect(Rust)]
+
+fn peek(stack: &[i64]) -> Option<&i64> {
+    stack.last()
+}
+
+fn main() {
+    let stack = vec![11, 44, 77];
+    println!("Peek: {:?} | Size unchanged: {}", peek(&stack), stack.len());
+}

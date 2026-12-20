@@ -1,0 +1,21 @@
+// Native Rattle Calculator: Checked Integer Division
+// In Plain Rattle, division requires a compile-time proof that divisor != 0 and no i64::MIN / -1 overflow.
+#![targets("x86_64-linux")]
+
+#[total]
+pub fn calc_div(a: i64, b: i64) -> i64
+    requires { (b ≢ pos 0) × ¬((a ≡ neg 9223372036854775808) × (b ≡ neg 1)) }
+{
+    a / b
+}
+
+#[unconfined]
+fn main() {
+    let a: i64 = {{A}};
+    let b: i64 = {{B}};
+    if b == 0 {
+        println!("Error: division by zero");
+    } else {
+        println!("{}", calc_div(a, b));
+    }
+}

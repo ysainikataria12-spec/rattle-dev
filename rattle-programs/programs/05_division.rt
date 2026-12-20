@@ -1,0 +1,14 @@
+#![targets("x86_64-linux")]
+
+#[total]
+pub fn safe_div(a: u64, b: u64) -> u64
+    requires { b > 0 }
+    ensures { result ≡ a / b }
+{
+    a / b
+}
+
+#[unconfined]
+fn main() {
+    println!("Quotient: {}", safe_div(56, 8));
+}

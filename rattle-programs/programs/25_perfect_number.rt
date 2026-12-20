@@ -1,0 +1,20 @@
+#![dialect(Rust)]
+
+fn is_perfect(n: u64) -> bool {
+    if n < 2 { return false; }
+    let mut sum = 1u64;
+    let mut d = 2u64;
+    while d * d <= n {
+        if n % d == 0 {
+            sum += d;
+            if d * d != n { sum += n / d; }
+        }
+        d += 1;
+    }
+    sum == n
+}
+
+fn main() {
+    let n = 28;
+    println!("{} is {}a perfect number", n, if is_perfect(n) { "" } else { "not " });
+}

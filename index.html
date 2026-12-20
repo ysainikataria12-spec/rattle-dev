@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rattle.dev — Write code. Prove correctness. Compile with Rattle.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:ital,wght@0,300..800;1,300..800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css?v=5" />
+</head>
+<body>
+  <!-- Lio Studio Cobalt Sky + Live Halftone Dot-Matrix Canvas -->
+  <div class="sky-backdrop" aria-hidden="true">
+    <canvas id="halftone-canvas"></canvas>
+    <div class="grain-overlay"></div>
+  </div>
+
+  <!-- Floating Edge-Pinned Header -->
+  <header class="navbar">
+    <a class="brand" href="#home" data-route="home">
+      <span class="brand-mark">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+          <rect x="2" y="2" width="3" height="3" fill="#f4f3ee"/>
+          <rect x="6" y="2" width="3" height="3" fill="#f4f3ee" opacity="0.7"/>
+          <rect x="2" y="6" width="3" height="3" fill="#f4f3ee" opacity="0.85"/>
+          <rect x="6" y="6" width="3" height="3" fill="#9be08f"/>
+          <rect x="10" y="10" width="2.5" height="2.5" fill="#f4f3ee" opacity="0.6"/>
+        </svg>
+      </span>
+      Rattle.dev<sup>®</sup>
+    </a>
+
+    <ul class="nav-links" id="desktop-nav">
+      <li><button data-route="home" class="active">Home</button></li>
+      <li><button data-route="compiler">Compiler</button></li>
+      <li><button data-route="calculator">Calculator</button></li>
+      <li><button data-route="programs">Programs</button></li>
+      <li><button data-route="datastructures">Data structures</button></li>
+      <li><button data-route="verification">Verification</button></li>
+      <li><button data-route="learn">Learn</button></li>
+      <li><button data-route="performance">Performance</button></li>
+      <li><button data-route="docs">Docs</button></li>
+    </ul>
+
+    <div class="nav-right">
+      <div class="status-pill ready" id="nav-status"><span class="dot"></span><span id="nav-status-text">Browser engine ready</span></div>
+      <button class="btn-primary" data-route="compiler">Open compiler</button>
+      <button class="hamburger" id="hamburger" aria-label="Menu">☰</button>
+    </div>
+  </header>
+
+  <nav class="mobile-drawer" id="mobile-drawer">
+    <button data-route="home">Home</button>
+    <button data-route="compiler">Compiler IDE</button>
+    <button data-route="calculator">Calculator</button>
+    <button data-route="programs">72 Programs</button>
+    <button data-route="datastructures">Data structures</button>
+    <button data-route="verification">Verification</button>
+    <button data-route="learn">Learn (22 lessons)</button>
+    <button data-route="performance">Performance</button>
+    <button data-route="docs">Documentation</button>
+  </nav>
+
+  <!-- VIEW: HOME (Lio Studio Spatial Cobalt Sky Canvas) -->
+  <section class="view view-home active" id="view-home">
+    <div class="lio-home">
+      <div class="lio-stage-center">
+        <h1 class="lio-center-title" id="lio-hero-title">Write code. Prove correctness.</h1>
+        <p class="lio-center-sub" id="lio-hero-sub">
+          An interactive playground and learning studio for Anthropic’s Rattle language — running 72 native programs, contracts, and a live AST engine directly in your browser.
+        </p>
+        <div style="display:flex;gap:10px;margin-top:20px;pointer-events:auto;flex-wrap:wrap;justify-content:center;">
+          <button class="btn-primary" data-route="compiler">Launch compiler</button>
+          <button class="btn-secondary" data-route="programs">Browse 72 programs</button>
+        </div>
+      </div>
+
+      <div class="lio-bottom-grid">
+        <!-- Bottom-Left Spatial Index (Lio Studio Style) -->
+        <div class="lio-index" id="lio-index">
+          <div class="lio-index-group">
+            <h4>Workspace</h4>
+            <button class="lio-index-item active" data-spot="intro">
+              <span class="lio-mini-icon">Rt</span><span>Overview</span><span class="lio-active-dot"></span>
+            </button>
+            <button class="lio-index-item" data-spot="ide" data-route="compiler">
+              <span class="lio-mini-icon">&gt;_</span><span>Online compiler</span><span class="lio-active-dot"></span>
+            </button>
+            <button class="lio-index-item" data-spot="calc" data-route="calculator">
+              <span class="lio-mini-icon">±</span><span>Native calculator</span><span class="lio-active-dot"></span>
+            </button>
+          </div>
+          <div class="lio-index-group">
+            <h4>Explore Rattle</h4>
+            <button class="lio-index-item" data-spot="progs" data-route="programs">
+              <span class="lio-mini-icon">72</span><span>Program library</span><span class="lio-active-dot"></span>
+            </button>
+            <button class="lio-index-item" data-spot="verif" data-route="verification">
+              <span class="lio-mini-icon">≡</span><span>AnTT verification</span><span class="lio-active-dot"></span>
+            </button>
+            <button class="lio-index-item" data-spot="learn" data-route="learn">
+              <span class="lio-mini-icon">22</span><span>Language guide</span><span class="lio-active-dot"></span>
+            </button>
+          </div>
+        </div>
+
+        <div class="lio-scroll-hint">Press ↑ ↓ or select a workspace · Static GitHub Pages ready</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW: COMPILER IDE (File tabs bar removed per user request) -->
+  <section class="view" id="view-compiler">
+    <div class="container">
+      <div class="page-header">
+        <div class="eyebrow">Rattle workspace</div>
+        <h1 class="page-title">Compiler &amp; contract studio</h1>
+        <p class="page-sub">Write Plain Rattle contracts or Rust-dialect programs and execute them immediately in your browser.</p>
+      </div>
+      <div class="ide-shell">
+        <div class="ide-left">
+          <div class="ide-actions">
+            <div class="ide-btn-group">
+              <button class="btn-primary" id="btn-compile-run">Compile &amp; run</button>
+              <button class="btn-secondary" id="btn-compile">Compile</button>
+              <button class="btn-secondary" id="btn-verify">Verify contracts</button>
+              <button class="btn-secondary" id="btn-reset">Reset</button>
+            </div>
+            <div class="ide-btn-group">
+              <label class="btn-secondary" style="display:inline-flex;align-items:center;">Upload .rt<input type="file" id="ide-upload" accept=".rt,.rs" hidden /></label>
+              <button class="btn-secondary" id="ide-download">Download</button>
+              <button class="btn-secondary" id="ide-copy">Copy</button>
+            </div>
+          </div>
+          <div id="monaco-host"></div>
+        </div>
+        <div class="ide-right">
+          <div class="result-tabs" id="result-tabs">
+            <button class="result-tab active" data-panel="program">Output</button>
+            <button class="result-tab" data-panel="compiler">Compiler</button>
+            <button class="result-tab" data-panel="verification">Verification</button>
+            <button class="result-tab" data-panel="performance">Timing</button>
+            <button class="result-tab" data-panel="errors">Errors</button>
+          </div>
+          <div class="result-body" id="ide-result-body">Ready. Click "Compile &amp; run" to execute your Rattle code in real time.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW: CALCULATOR -->
+  <section class="view" id="view-calculator">
+    <div class="container">
+      <div class="page-header">
+        <div class="eyebrow">Native Rattle arithmetic</div>
+        <h1 class="page-title">Rattle calculator</h1>
+        <p class="page-sub">Each operation builds a genuine `.rt` program with contracts and executes it through the live Rattle AST engine.</p>
+      </div>
+      <div class="calc-layout">
+        <div class="card">
+          <div class="calc-screen">
+            <div style="font-size:0.74rem;color:rgba(244,243,238,0.68);" id="calc-op-label">Selected: Addition (+)</div>
+            <div class="mono" style="font-size:1.65rem;font-weight:600;margin-top:8px;min-height:38px;" id="calc-display">—</div>
+            <div class="mono" style="font-size:0.72rem;color:rgba(244,243,238,0.62);margin-top:6px;" id="calc-timing">Compile: — · Exec: —</div>
+          </div>
+          <div class="calc-inputs">
+            <div class="field"><label for="calc-a">Operand A</label><input id="calc-a" type="text" value="42" /></div>
+            <div class="field" id="calc-b-wrap"><label for="calc-b">Operand B</label><input id="calc-b" type="text" value="18" /></div>
+          </div>
+          <div class="calc-ops" id="calc-ops"></div>
+          <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;">
+            <button class="btn-primary" id="calc-exec" style="flex:1;">Run in Rattle</button>
+            <button class="btn-secondary" id="calc-clear">Clear</button>
+            <button class="btn-secondary" id="calc-copy">Copy .rt</button>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:16px;">
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+              <strong style="font-size:0.84rem;font-weight:600;">Generated Rattle source</strong>
+              <button class="btn-secondary" id="calc-open-ide">Open in compiler</button>
+            </div>
+            <pre class="code-block" id="calc-source-view"></pre>
+          </div>
+          <div class="card">
+            <strong style="font-size:0.84rem;font-weight:600;display:block;margin-bottom:10px;">Execution output</strong>
+            <pre class="code-block" id="calc-output-view">Click "Run in Rattle" to compile and execute.</pre>
+          </div>
+          <div class="card">
+            <strong style="font-size:0.84rem;font-weight:600;display:block;margin-bottom:10px;">History</strong>
+            <div id="calc-history" class="mono" style="font-size:0.75rem;color:rgba(244,243,238,0.75);">No calculations yet.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW: 72 PROGRAMS -->
+  <section class="view" id="view-programs">
+    <div class="container">
+      <div class="page-header">
+        <div class="eyebrow">72 native examples</div>
+        <h1 class="page-title">Program library</h1>
+        <p class="page-sub">Click any program to inspect its native Rattle source and run it immediately in your browser.</p>
+      </div>
+      <div class="filter-bar">
+        <input class="search-input" id="prog-search" placeholder="Search 72 Rattle programs (Fibonacci, Stack, requires, Binary Search)..." />
+        <div id="prog-cats" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+      </div>
+      <div id="prog-detail-wrap" style="display:none;margin-bottom:20px;"></div>
+      <div class="grid-3" id="prog-grid"></div>
+    </div>
+  </section>
+
+  <!-- VIEW: DATA STRUCTURES -->
+  <section class="view" id="view-datastructures">
+    <div class="container">
+      <div class="page-header">
+        <div class="eyebrow">Systems collections</div>
+        <h1 class="page-title">Data structures</h1>
+        <p class="page-sub">Stacks, queues, ring buffers, linked lists, and generic linear-aware collections (`T: Drop`) in native Rattle.</p>
+      </div>
+      <div class="grid-3" id="ds-grid"></div>
+    </div>
+  </section>
+
+  <!-- VIEW: VERIFICATION -->
+  <section class="view" id="view-verification">
+    <div class="container">
+      <div class="page-header">
+        <div class="eyebrow">AnTT contracts &amp; invariants</div>
+        <h1 class="page-title">Formal verification</h1>
+        <p class="page-sub">Explore `requires`, `ensures`, `ghost` type invariants, `impl Model`, and `prove!` obligations.</p>
+      </div>
+      <div class="grid-2" id="verif-cards"></div>
+    </div>
+  </section>
+
+  <!-- VIEW: PERFORMANCE -->
+  <section class="view" id="view-performance">
+    <div class="container">
+      <div class="page-header">
+        <div class="eyebrow">High-resolution browser telemetry</div>
+        <h1 class="page-title">Performance</h1>
+        <p class="page-sub">Live compile and execution timings measured via `performance.now()` on every run.</p>
+      </div>
+      <div class="grid-4" id="perf-kpis" style="margin-bottom:18px;"></div>
+      <div class="card" style="margin-bottom:18px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <strong style="font-size:0.84rem;">Compile duration chart</strong>
+          <button class="btn-secondary" id="perf-refresh">Refresh</button>
+        </div>
+        <div id="perf-chart"></div>
+      </div>
+      <div class="card">
+        <strong style="font-size:0.84rem;display:block;margin-bottom:12px;">Run history</strong>
+        <div style="overflow-x:auto;"><table class="table" id="perf-history-table"></table></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW: LEARN -->
+  <section class="view" id="view-learn">
+    <div class="container">
+      <div class="page-header">
+        <div class="eyebrow">22 lessons</div>
+        <h1 class="page-title">Learn Rattle</h1>
+        <p class="page-sub">Beginner-to-advanced curriculum grounded in the official Anthropic Rattle repository docs.</p>
+      </div>
+      <div class="split-learn">
+        <div class="tut-list" id="tut-list"></div>
+        <div class="card" id="tut-content"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW: DOCS -->
+  <section class="view" id="view-docs">
+    <div class="container">
+      <div class="page-header">
+        <div class="eyebrow">Architecture &amp; deployment</div>
+        <h1 class="page-title">Documentation</h1>
+        <p class="page-sub">Repository analysis, client-side engine overview, and one-step GitHub Pages deployment.</p>
+      </div>
+      <div class="notice-banner" id="docs-security-notice"></div>
+      <div class="grid-2" id="docs-grid"></div>
+    </div>
+  </section>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.52.2/min/vs/loader.min.js"></script>
+  <script type="module" src="./app.js?v=8"></script>
+</body>
+</html>

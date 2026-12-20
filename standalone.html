@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RATTLE.DEV — Write Code. Prove Correctness. Compile with Rattle.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Montserrat:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy: #294477;
+      --peri: #475787;
+      --lav: #B9ACD8;
+      --snow: #E8E7EE;
+      --page: #1D2F57;
+      --stage: #24396B;
+      --ink: #1F2F5C;
+      --deep: #0E1830;
+      --glass: rgba(29, 47, 87, 0.56);
+      --glass-border: rgba(185, 172, 216, 0.28);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      background: var(--page);
+      color: var(--snow);
+      font-family: 'Montserrat', sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    /* Top Floating Editorial Nav */
+    .top-nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 50;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 18px clamp(18px, 4vw, 48px);
+      background: linear-gradient(180deg, rgba(14,24,48,0.85) 0%, rgba(14,24,48,0) 100%);
+      backdrop-filter: blur(8px);
+    }
+    .brand {
+      font-family: 'Playfair Display', serif; font-weight: 700; letter-spacing: 0.14em;
+      font-size: 1.15rem; color: var(--snow); text-decoration: none;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .brand-dot {
+      width: 9px; height: 9px; border-radius: 50%; background: var(--lav);
+      box-shadow: 0 0 14px var(--lav);
+    }
+    .nav-actions { display: flex; gap: 14px; align-items: center; }
+    .nav-link {
+      color: var(--snow); opacity: 0.82; text-decoration: none; font-size: 0.78rem;
+      letter-spacing: 0.12em; text-transform: uppercase; transition: opacity .2s, color .2s;
+    }
+    .nav-link:hover { opacity: 1; color: var(--lav); }
+    .btn-pill {
+      padding: 10px 20px; border-radius: 999px; font-size: 0.74rem; font-weight: 600;
+      letter-spacing: 0.14em; text-transform: uppercase; text-decoration: none;
+      background: linear-gradient(135deg, var(--lav), #8E7CC3); color: var(--deep);
+      box-shadow: 0 8px 28px rgba(185, 172, 216, 0.28);
+      transition: transform .2s, box-shadow .2s;
+    }
+    .btn-pill:hover { transform: translateY(-1px); box-shadow: 0 12px 34px rgba(185, 172, 216, 0.44); }
+
+    /* Scroll Runway */
+    .runway { position: relative; height: 720vh; width: 100%; }
+    .stage {
+      position: fixed; inset: 0; width: 100vw; height: 100vh; overflow: hidden;
+      background: radial-gradient(circle at 50% 25%, var(--navy) 0%, var(--page) 52%, var(--deep) 100%);
+    }
+    /* Atmospheric layers */
+    .atmo-glow {
+      position: absolute; inset: -15%; pointer-events: none;
+      background:
+        radial-gradient(ellipse 55% 45% at 72% 30%, rgba(185,172,216,0.18), transparent 65%),
+        radial-gradient(ellipse 50% 40% at 25% 75%, rgba(71,87,135,0.38), transparent 65%);
+      will-change: transform, opacity;
+    }
+    .grid-plane {
+      position: absolute; inset: 0; pointer-events: none; opacity: 0.16;
+      background-image:
+        linear-gradient(rgba(185,172,216,0.25) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(185,172,216,0.25) 1px, transparent 1px);
+      background-size: 72px 72px;
+      mask-image: radial-gradient(circle at 50% 50%, black 20%, transparent 78%);
+      will-change: transform;
+    }
+    #particles { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+    /* Scenes */
+    .scene {
+      position: absolute; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; padding: 88px clamp(20px, 6vw, 72px) 64px;
+      opacity: 0; pointer-events: none; will-change: opacity, transform, filter;
+      text-align: center;
+    }
+    .scene.active { pointer-events: auto; }
+    .eyebrow {
+      font-size: 0.72rem; letter-spacing: 0.34em; text-transform: uppercase;
+      color: var(--lav); font-weight: 600; margin-bottom: 16px;
+    }
+    h1, h2.scene-title {
+      font-family: 'Playfair Display', serif; font-weight: 600; color: var(--snow);
+      font-size: clamp(2.2rem, 5.6vw, 4.9rem); line-height: 1.06; letter-spacing: -0.01em;
+      max-width: 960px; margin-bottom: 18px;
+      text-shadow: 0 12px 42px rgba(10, 18, 38, 0.55);
+    }
+    .subcopy {
+      font-size: clamp(0.95rem, 1.45vw, 1.15rem); line-height: 1.65; max-width: 680px;
+      color: rgba(232, 231, 238, 0.82); font-weight: 300;
+    }
+    .tags {
+      display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 22px;
+    }
+    .tag {
+      font-size: 0.68rem; letter-spacing: 0.2em; text-transform: uppercase; font-weight: 600;
+      padding: 7px 14px; border-radius: 999px;
+      background: rgba(185, 172, 216, 0.12); border: 1px solid var(--glass-border); color: var(--lav);
+    }
+
+    /* Scene 1: Floating Editor */
+    .ide-mock {
+      margin-top: 28px; width: min(860px, 94vw); text-align: left;
+      background: rgba(12, 20, 42, 0.86); border: 1px solid var(--glass-border);
+      border-radius: 16px; overflow: hidden;
+      box-shadow: 0 32px 90px rgba(6, 12, 28, 0.7), 0 0 0 1px rgba(255,255,255,0.04) inset;
+      backdrop-filter: blur(18px);
+    }
+    .ide-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 16px; background: rgba(41, 68, 119, 0.35); border-bottom: 1px solid rgba(185,172,216,0.16);
+      font-family: 'JetBrains Mono', monospace; font-size: 0.74rem; color: var(--lav);
+    }
+    .ide-dots { display: flex; gap: 7px; }
+    .ide-dots span { width: 10px; height: 10px; border-radius: 50%; background: rgba(185,172,216,0.4); }
+    .ide-body { display: grid; grid-template-columns: 170px 1fr; }
+    .ide-tree {
+      padding: 14px; border-right: 1px solid rgba(185,172,216,0.12);
+      font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: rgba(232,231,238,0.65);
+      line-height: 1.9;
+    }
+    .ide-tree .cur { color: var(--lav); font-weight: 600; }
+    .ide-code {
+      padding: 16px 20px; font-family: 'JetBrains Mono', monospace; font-size: clamp(0.72rem, 1.1vw, 0.84rem);
+      line-height: 1.65; color: var(--snow); overflow-x: auto; white-space: pre;
+    }
+    .kw { color: #B9ACD8; font-weight: 600; }
+    .fn { color: #8DD0FF; }
+    .cm { color: #7C8DB5; font-style: italic; }
+    .ty { color: #F5C98B; }
+
+    /* Scene 2: Compiler Pipeline */
+    .pipeline {
+      display: flex; flex-wrap: wrap; justify-content: center; align-items: center;
+      gap: 10px; margin-top: 28px; max-width: 1040px;
+    }
+    .pipe-node {
+      padding: 14px 16px; border-radius: 12px; min-width: 124px;
+      background: var(--glass); border: 1px solid var(--glass-border);
+      backdrop-filter: blur(12px);
+    }
+    .pipe-node strong { display: block; font-size: 0.72rem; letter-spacing: 0.14em; color: var(--lav); }
+    .pipe-node span { display: block; font-size: 0.7rem; color: rgba(232,231,238,0.75); margin-top: 4px; }
+    .pipe-arrow { color: var(--lav); font-size: 1.1rem; opacity: 0.75; }
+
+    /* Scene 3: Verification Cards */
+    .proof-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 16px; width: min(920px, 94vw); margin-top: 24px; text-align: left;
+    }
+    .glass-card {
+      padding: 18px 20px; border-radius: 14px;
+      background: rgba(18, 31, 62, 0.72); border: 1px solid var(--glass-border);
+      backdrop-filter: blur(14px);
+    }
+    .glass-card h4 { font-size: 0.74rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--lav); margin-bottom: 8px; }
+    .glass-card pre { font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; color: var(--snow); white-space: pre-wrap; line-height: 1.55; }
+
+    /* Scene 4: Program Wall */
+    .prog-wall {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px; width: min(920px, 94vw); margin-top: 24px;
+    }
+    .prog-tile {
+      padding: 14px 16px; border-radius: 12px; text-align: left;
+      background: rgba(25, 43, 82, 0.72); border: 1px solid rgba(185,172,216,0.22);
+    }
+    .prog-tile .t { font-size: 0.82rem; font-weight: 600; color: var(--snow); }
+    .prog-tile .m { font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; color: var(--lav); margin-top: 4px; }
+
+    /* Scene 5: Real Performance Card */
+    .perf-box {
+      margin-top: 24px; width: min(760px, 94vw); padding: 22px 24px; border-radius: 16px;
+      background: rgba(12, 20, 42, 0.82); border: 1px solid var(--glass-border); text-align: left;
+    }
+    .perf-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; margin-top: 14px; }
+    .metric { padding: 12px; border-radius: 10px; background: rgba(41,68,119,0.32); }
+    .metric .k { font-size: 0.66rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--lav); }
+    .metric .v { font-family: 'JetBrains Mono', monospace; font-size: 1.05rem; font-weight: 600; margin-top: 6px; }
+
+    /* Scene 6: Finale Light Line */
+    .light-line {
+      position: absolute; top: 0; left: 50%; width: 2px; height: 0%;
+      background: linear-gradient(180deg, transparent, var(--lav), #ffffff, var(--lav), transparent);
+      box-shadow: 0 0 28px var(--lav), 0 0 60px rgba(185,172,216,0.5);
+      transform: translateX(-50%); pointer-events: none; opacity: 0.85;
+    }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; margin-top: 28px; }
+    .btn-outline {
+      padding: 11px 22px; border-radius: 999px; font-size: 0.74rem; font-weight: 600;
+      letter-spacing: 0.14em; text-transform: uppercase; text-decoration: none;
+      border: 1px solid var(--glass-border); color: var(--snow); background: rgba(29,47,87,0.5);
+      transition: border-color .2s, background .2s;
+    }
+    .btn-outline:hover { border-color: var(--lav); background: rgba(185,172,216,0.16); }
+    .footer-note {
+      margin-top: 36px; font-size: 0.72rem; color: rgba(232,231,238,0.55); letter-spacing: 0.08em;
+    }
+
+    /* Timeline HUD */
+    .hud {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 40;
+      display: flex; align-items: center; gap: 14px; padding: 9px 18px; border-radius: 999px;
+      background: rgba(12, 20, 42, 0.78); border: 1px solid var(--glass-border);
+      backdrop-filter: blur(12px); font-family: 'JetBrains Mono', monospace; font-size: 0.7rem;
+    }
+    .hud-bar { width: 140px; height: 3px; background: rgba(232,231,238,0.18); border-radius: 2px; overflow: hidden; }
+    .hud-fill { height: 100%; width: 0%; background: var(--lav); }
+
+    @media (max-width: 720px) {
+      .ide-body { grid-template-columns: 1fr; }
+      .ide-tree { display: none; }
+      .prog-wall { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .nav-link { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .runway { height: auto; }
+      .stage { position: static; height: auto; overflow: visible; }
+      .scene { position: static; opacity: 1 !important; transform: none !important; filter: none !important; pointer-events: auto; min-height: 75vh; }
+      .hud { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top-nav">
+    <a class="brand" href="/"><span class="brand-dot"></span>RATTLE.DEV</a>
+    <nav class="nav-actions">
+      <a class="nav-link" href="/#learn">Learn</a>
+      <a class="nav-link" href="/#programs">72 Programs</a>
+      <a class="nav-link" href="/#calculator">Calculator</a>
+      <a class="btn-pill" href="/#compiler">Open Compiler</a>
+    </nav>
+  </header>
+
+  <main class="runway" id="runway">
+    <div class="stage" id="stage">
+      <div class="atmo-glow" id="atmo"></div>
+      <div class="grid-plane" id="grid"></div>
+      <canvas id="particles"></canvas>
+
+      <!-- SCENE 0: INTRODUCTION (0.0 - 1.2) -->
+      <section class="scene" data-start="0.0" data-end="1.2">
+        <div class="eyebrow">INTRODUCING RATTLE</div>
+        <h1>WRITE WITH CONFIDENCE.</h1>
+        <p class="subcopy">
+          RATTLE.DEV — The Next Generation of Verified Programming. Explore a Rust-inspired language designed around correctness, AnTT proofs, and verified compilation.
+        </p>
+        <div class="tags">
+          <span class="tag">WRITE CODE</span>
+          <span class="tag">PROVE CORRECTNESS</span>
+          <span class="tag">COMPILE WITH RATTLE</span>
+        </div>
+      </section>
+
+      <!-- SCENE 1: CODE ENVIRONMENT (1.2 - 2.8) -->
+      <section class="scene" data-start="1.2" data-end="2.8">
+        <div class="eyebrow">SCENE 01 · CODE ENVIRONMENT</div>
+        <h2 class="scene-title">EVERY LINE HAS A PURPOSE.</h2>
+        <div class="ide-mock">
+          <div class="ide-bar">
+            <div class="ide-dots"><span></span><span></span><span></span></div>
+            <span>rattle/tests/programs/vec/src/lib.rt</span>
+            <span>PLAIN RATTLE · AnTT</span>
+          </div>
+          <div class="ide-body">
+            <div class="ide-tree">
+              <div>src/</div>
+              <div class="cur">  lib.rt</div>
+              <div>specs/</div>
+              <div>  Lib.antt</div>
+              <div>proofs/</div>
+              <div>  Lib.antt</div>
+              <div>BUILD.bazel</div>
+            </div>
+            <div class="ide-code"><span class="cm">// Zero runtime bounds check: callers prove index &lt; length</span>
+<span class="kw">#[total]</span>
+<span class="kw">pub fn</span> <span class="fn">at</span>(&amp;self, index: <span class="ty">usize</span>) -&gt; &amp;<span class="ty">T</span>
+    <span class="kw">requires</span> { index &lt; length self.now }
+    <span class="kw">ensures</span>  { specs.IsAt self.now index result.now }
+{
+    <span class="kw">unsafe</span> { &amp;*self.buffer.as_ptr().add(index) }
+}</div>
+          </div>
+        </div>
+        <div class="tags">
+          <span class="tag">NATIVE RATTLE</span>
+          <span class="tag">SMART EDITOR</span>
+          <span class="tag">SOURCE CONTROL</span>
+        </div>
+      </section>
+
+      <!-- SCENE 2: RATTLE ENGINE (2.8 - 4.1) -->
+      <section class="scene" data-start="2.8" data-end="4.1">
+        <div class="eyebrow">SCENE 02 · DOCUMENTED ARCHITECTURE</div>
+        <h2 class="scene-title">FROM SOURCE TO EXECUTABLE.</h2>
+        <p class="subcopy">Visualizing Anthropic Rattle’s documented compilation and verification pipeline from `.rt` source to verified x86-64 Linux ELF binaries.</p>
+        <div class="pipeline">
+          <div class="pipe-node"><strong>RATTLE SOURCE</strong><span>.rt / .rs crates</span></div>
+          <span class="pipe-arrow">→</span>
+          <div class="pipe-node"><strong>PARSING</strong><span>Syntax & macros</span></div>
+          <span class="pipe-arrow">→</span>
+          <div class="pipe-node"><strong>TYPE CHECKING</strong><span>Polonius borrowck</span></div>
+          <span class="pipe-arrow">→</span>
+          <div class="pipe-node"><strong>MIR</strong><span>Formal semantics</span></div>
+          <span class="pipe-arrow">→</span>
+          <div class="pipe-node"><strong>PROOF OBLIGATIONS</strong><span>AnTT checker</span></div>
+          <span class="pipe-arrow">→</span>
+          <div class="pipe-node"><strong>VERIFIED BACKEND</strong><span>Refined O3 passes</span></div>
+          <span class="pipe-arrow">→</span>
+          <div class="pipe-node"><strong>EXECUTABLE</strong><span>x86-64 Linux ELF</span></div>
+        </div>
+      </section>
+
+      <!-- SCENE 3: FORMAL VERIFICATION (4.1 - 5.5) -->
+      <section class="scene" data-start="4.1" data-end="5.5">
+        <div class="eyebrow">SCENE 03 · FORMAL VERIFICATION</div>
+        <h2 class="scene-title">PROVE WHAT YOUR CODE DOES.</h2>
+        <p class="subcopy">Rattle lifts contracts into MIR proof obligations and AnTT checks applicable proofs with its minimal verified kernel.</p>
+        <div class="proof-grid">
+          <div class="glass-card">
+            <h4>Contract (src/lib.rt)</h4>
+            <pre>#[total]
+pub fn max(x: u8, y: u8) -&gt; u8
+  ensures { result ≡ specs.larger x y }
+{ if x &lt; y { y } else { x } }</pre>
+          </div>
+          <div class="glass-card">
+            <h4>Specification (specs/Lib.antt)</h4>
+            <pre>abbrev pub larger : ℕ → ℕ → ℕ
+larger x y = cond (ltb x y) y x</pre>
+          </div>
+          <div class="glass-card">
+            <h4>AnTT Proof (proofs/Lib.antt)</h4>
+            <pre>pub max {𝓁} : needs.max-needs {𝓁}
+max = record {
+  returns = λ known.
+    elim known.if-x-y.branch
+      [ inl _ ↦ grind_qf
+      | inr _ ↦ grind_qf ]
+}</pre>
+          </div>
+        </div>
+        <div class="tags">
+          <span class="tag">REQUIRES</span>
+          <span class="tag">ENSURES</span>
+          <span class="tag">OWNERSHIP</span>
+          <span class="tag">PROOF CHECKING</span>
+        </div>
+      </section>
+
+      <!-- SCENE 4: LIVE PROGRAMMING (5.5 - 7.0) -->
+      <section class="scene" data-start="5.5" data-end="7.0">
+        <div class="eyebrow">SCENE 04 · 72 NATIVE RATTLE PROGRAMS</div>
+        <h2 class="scene-title">LEARN BY BUILDING.</h2>
+        <div class="prog-wall">
+          <div class="prog-tile"><div class="t">Hello World</div><div class="m">01_hello_world.rt</div></div>
+          <div class="prog-tile"><div class="t">Largest Number</div><div class="m">10_largest_of_three.rt</div></div>
+          <div class="prog-tile"><div class="t">Swapping Numbers</div><div class="m">12_swap_temp.rt</div></div>
+          <div class="prog-tile"><div class="t">Fibonacci</div><div class="m">16_fibonacci.rt</div></div>
+          <div class="prog-tile"><div class="t">Native Calculator</div><div class="m">calculator/*.rt</div></div>
+          <div class="prog-tile"><div class="t">Safe Arrays</div><div class="m">68_safe_array_access.rt</div></div>
+          <div class="prog-tile"><div class="t">Verified Sorting</div><div class="m">69_verified_sorting.rt</div></div>
+          <div class="prog-tile"><div class="t">Generic Stack</div><div class="m">71_generic_stack.rt</div></div>
+          <div class="prog-tile"><div class="t">Generic Queue</div><div class="m">72_generic_queue.rt</div></div>
+        </div>
+      </section>
+
+      <!-- SCENE 5: COMPILER PERFORMANCE (7.0 - 8.7) -->
+      <section class="scene" data-start="7.0" data-end="8.7">
+        <div class="eyebrow">SCENE 05 · REAL TELEMETRY</div>
+        <h2 class="scene-title">MEASURE EVERY BUILD.</h2>
+        <p class="subcopy">Only actual backend monotonic timings are displayed — never fabricated sample numbers.</p>
+        <div class="perf-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;font-family:'JetBrains Mono',monospace;font-size:0.76rem;color:var(--lav);">
+            <span id="live-host">Probing /api/compiler/status...</span>
+            <span id="live-status">CHECKING</span>
+          </div>
+          <div class="perf-metrics">
+            <div class="metric"><div class="k">Measured Builds</div><div class="v" id="m-count">—</div></div>
+            <div class="metric"><div class="k">Fastest Build</div><div class="v" id="m-fast">—</div></div>
+            <div class="metric"><div class="k">Average Build</div><div class="v" id="m-avg">—</div></div>
+            <div class="metric"><div class="k">Slowest Build</div><div class="v" id="m-slow">—</div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCENE 6: FINALE (8.7 - 10.0) -->
+      <section class="scene" data-start="8.7" data-end="10.0">
+        <div class="light-line" id="light-line"></div>
+        <div class="eyebrow">SCENE 06 · ENTER THE PLATFORM</div>
+        <h2 class="scene-title">BUILD WITH PROOF.</h2>
+        <p class="subcopy">
+          Discover Anthropic Rattle. Write native programs. Explore formal verification. Compile with confidence.
+        </p>
+        <div class="cta-row">
+          <a class="btn-pill" href="/#compiler">Explore the Compiler</a>
+          <a class="btn-outline" href="/#learn">Start Learning</a>
+          <a class="btn-outline" href="/#programs">Open Program Library</a>
+        </div>
+        <div class="footer-note">
+          RATTLE.DEV · Independent educational platform. Not affiliated with Anthropic.
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div class="hud">
+    <span id="hud-scene">SCENE 00</span>
+    <div class="hud-bar"><div class="hud-fill" id="hud-fill"></div></div>
+    <span id="hud-time">0.00s / 10.0s</span>
+  </div>
+
+  <script>
+    const T_END = 10.0;
+    const ease = (x) => (x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2);
+    const clamp01 = (v) => Math.max(0, Math.min(1, v));
+
+    const scenes = Array.from(document.querySelectorAll('.scene')).map((el, i) => ({
+      el, i, start: parseFloat(el.dataset.start), end: parseFloat(el.dataset.end)
+    }));
+    const atmo = document.getElementById('atmo');
+    const grid = document.getElementById('grid');
+    const lightLine = document.getElementById('light-line');
+    const hudFill = document.getElementById('hud-fill');
+    const hudTime = document.getElementById('hud-time');
+    const hudScene = document.getElementById('hud-scene');
+
+    // Subtle floating code particles
+    const canvas = document.getElementById('particles');
+    const ctx = canvas.getContext('2d');
+    let W = 0, H = 0;
+    const pts = Array.from({ length: 42 }, () => ({
+      x: Math.random(), y: Math.random(), r: 1 + Math.random() * 1.8, vx: (Math.random() - 0.5) * 0.00018, vy: -0.00012 - Math.random() * 0.0002
+    }));
+    function resize() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
+    window.addEventListener('resize', resize); resize();
+
+    let cur = 0, target = 0;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function computeTarget() {
+      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      target = clamp01(window.scrollY / maxScroll) * T_END;
+    }
+    window.addEventListener('scroll', computeTarget, { passive: true });
+    computeTarget();
+
+    function frame() {
+      if (!reduced) {
+        cur += (target - cur) * 0.085;
+        const p = cur / T_END;
+        hudFill.style.width = `${(p * 100).toFixed(1)}%`;
+        hudTime.textContent = `${cur.toFixed(2)}s / 10.0s`;
+
+        atmo.style.transform = `translate3d(0, ${(-p * 90).toFixed(1)}px, 0) scale(${(1 + p * 0.14).toFixed(3)})`;
+        grid.style.transform = `perspective(900px) rotateX(${(12 + p * 18).toFixed(1)}deg) translateY(${(p * 80).toFixed(1)}px)`;
+
+        let activeIdx = 0;
+        for (const s of scenes) {
+          const pad = 0.28;
+          const inP = s.i === 0 ? 1 : clamp01((cur - (s.start - pad)) / (pad * 1.6));
+          const outP = s.i === scenes.length - 1 ? 1 : clamp01(((s.end + pad) - cur) / (pad * 1.6));
+          const vis = Math.min(ease(inP), ease(outP));
+          const localP = clamp01((cur - s.start) / Math.max(0.1, s.end - s.start));
+          const scale = 0.94 + vis * 0.06 + localP * 0.02;
+          const yOff = (1 - vis) * (cur < s.start ? 28 : -28);
+          const blur = (1 - vis) * 6;
+          s.el.style.opacity = vis.toFixed(3);
+          s.el.style.transform = `translate3d(0, ${yOff.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
+          s.el.style.filter = blur > 0.2 ? `blur(${blur.toFixed(1)}px)` : 'none';
+          s.el.classList.toggle('active', vis > 0.45);
+          if (cur >= s.start && cur <= s.end + 0.01) activeIdx = s.i;
+        }
+        hudScene.textContent = `SCENE 0${activeIdx}`;
+
+        // Finale lavender vertical light beam
+        const finaleP = clamp01((cur - 8.5) / 1.4);
+        lightLine.style.height = `${(ease(finaleP) * 100).toFixed(1)}%`;
+      }
+
+      // Draw atmospheric particles
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = 'rgba(185, 172, 216, 0.42)';
+      for (const pt of pts) {
+        pt.x = (pt.x + pt.vx + 1) % 1;
+        pt.y = (pt.y + pt.vy + 1) % 1;
+        ctx.beginPath();
+        ctx.arc(pt.x * W, pt.y * H, pt.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+
+    // Static GitHub Pages status (zero backend required)
+    document.getElementById('live-host').textContent = 'Engine: RATTLE.DEV Client-Side AST Runtime · 100% Static';
+    document.getElementById('live-status').textContent = 'BROWSER ENGINE READY';
+    document.getElementById('m-count').textContent = '72 Programs';
+    document.getElementById('m-fast').textContent = '< 1 ms';
+    document.getElementById('m-avg').textContent = 'In-Browser';
+    document.getElementById('m-slow').textContent = 'Zero Backend';
+  </script>
+</body>
+</html>

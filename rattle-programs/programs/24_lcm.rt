@@ -1,0 +1,14 @@
+#![dialect(Rust)]
+
+fn gcd(mut a: u64, mut b: u64) -> u64 {
+    while b != 0 { let r = a % b; a = b; b = r; }
+    a
+}
+
+fn lcm(a: u64, b: u64) -> u64 {
+    if a == 0 || b == 0 { 0 } else { (a / gcd(a, b)) * b }
+}
+
+fn main() {
+    println!("lcm(21, 6) = {}", lcm(21, 6));
+}

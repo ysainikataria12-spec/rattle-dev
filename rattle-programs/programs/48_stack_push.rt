@@ -1,0 +1,26 @@
+#![targets("x86_64-linux")]
+
+#[derive(Drop)]
+pub struct Stack {
+    items: Vec<u64>,
+}
+
+impl Stack {
+    #[total]
+    pub fn new() -> Stack { Stack { items: Vec::new() } }
+
+    #[total]
+    pub fn push(&mut self, value: u64) {
+        self.items.push(value);
+    }
+
+    #[total]
+    pub fn len(&self) -> usize { self.items.len() }
+}
+
+#[unconfined]
+fn main() {
+    let mut s = Stack::new();
+    s.push(10); s.push(20); s.push(30);
+    println!("Pushed 10, 20, 30 -> len = {}", s.len());
+}

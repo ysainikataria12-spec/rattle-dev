@@ -1,0 +1,22 @@
+#![dialect(Rust)]
+
+fn isqrt(n: u64) -> u64 {
+    if n < 2 { return n; }
+    let mut lo = 1u64;
+    let mut hi = n / 2;
+    let mut ans = 1u64;
+    while lo <= hi {
+        let mid = lo + (hi - lo) / 2;
+        if mid <= n / mid {
+            ans = mid;
+            lo = mid + 1;
+        } else {
+            hi = mid - 1;
+        }
+    }
+    ans
+}
+
+fn main() {
+    println!("isqrt(1000) = {}", isqrt(1000));
+}

@@ -1,0 +1,12 @@
+#![targets("x86_64-linux")]
+
+#[total]
+pub fn is_leap_year(year: u32) -> bool {
+    (year % 4 == 0 && year % 100 != 0) || (year % 400 == 0)
+}
+
+#[unconfined]
+fn main() {
+    let year = 2024;
+    println!("{} is {}a leap year", year, if is_leap_year(year) { "" } else { "not " });
+}

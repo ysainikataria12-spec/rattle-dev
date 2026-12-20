@@ -1,0 +1,18 @@
+#![dialect(Rust)]
+
+fn selection_sort(xs: &mut [i32]) {
+    let n = xs.len();
+    for i in 0..n {
+        let mut min_idx = i;
+        for j in (i + 1)..n {
+            if xs[j] < xs[min_idx] { min_idx = j; }
+        }
+        xs.swap(i, min_idx);
+    }
+}
+
+fn main() {
+    let mut arr = [29, 11, 63, 4, 17];
+    selection_sort(&mut arr);
+    println!("{:?}", arr);
+}

@@ -1,0 +1,20 @@
+#![dialect(Rust)]
+
+enum Op { Add, Sub, Mul, Div }
+
+fn eval(a: i64, b: i64, op: Op) -> Option<i64> {
+    match op {
+        Op::Add => Some(a + b),
+        Op::Sub => Some(a - b),
+        Op::Mul => Some(a * b),
+        Op::Div => if b == 0 { None } else { Some(a / b) },
+    }
+}
+
+fn main() {
+    let (a, b) = (15, 4);
+    println!("{} + {} = {}", a, b, eval(a, b, Op::Add).unwrap());
+    println!("{} - {} = {}", a, b, eval(a, b, Op::Sub).unwrap());
+    println!("{} * {} = {}", a, b, eval(a, b, Op::Mul).unwrap());
+    println!("{} / {} = {}", a, b, eval(a, b, Op::Div).unwrap());
+}

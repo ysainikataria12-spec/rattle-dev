@@ -1,0 +1,16 @@
+#![dialect(Rust)]
+
+fn count_digits(mut n: u64) -> u32 {
+    if n == 0 { return 1; }
+    let mut count = 0u32;
+    while n > 0 {
+        count += 1;
+        n /= 10;
+    }
+    count
+}
+
+fn main() {
+    let n = 1048576;
+    println!("Digit count of {} is {}", n, count_digits(n));
+}

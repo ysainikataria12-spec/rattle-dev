@@ -1,0 +1,12 @@
+{
+  "name": "rattle-dev-backend",
+  "version": "1.0.0",
+  "description": "RATTLE.DEV Compiler Orchestration API & Static Server for Anthropic Rattle",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node ../tests/acceptance.test.mjs"
+  },
+  "license": "Apache-2.0"
+}

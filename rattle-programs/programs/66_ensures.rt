@@ -1,0 +1,17 @@
+#![targets("x86_64-linux")]
+
+#[total]
+pub fn div_rem(a: u64, b: u64) -> (u64, u64)
+    requires { b > 0 }
+    ensures quot { result.0 ≡ a / b }
+    ensures rem { result.1 < b }
+    ensures euclid { result.0 * b + result.1 ≡ a }
+{
+    (a / b, a % b)
+}
+
+#[unconfined]
+fn main() {
+    let (q, r) = div_rem(17, 5);
+    println!("div_rem(17, 5) = ({}, {})", q, r);
+}

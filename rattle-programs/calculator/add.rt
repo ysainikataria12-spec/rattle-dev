@@ -1,0 +1,18 @@
+// Native Rattle Calculator: Addition
+// Requires non-overflowing bounds proved at compile time in AnTT.
+#![targets("x86_64-linux")]
+
+#[total]
+pub fn calc_add(a: i64, b: i64) -> i64
+    requires { (a +ℤ b ≤ℤ pos 9223372036854775807) × (neg 9223372036854775808 ≤ℤ a +ℤ b) }
+    ensures { result ≡ a +ℤ b }
+{
+    a + b
+}
+
+#[unconfined]
+fn main() {
+    let a: i64 = {{A}};
+    let b: i64 = {{B}};
+    println!("{}", calc_add(a, b));
+}

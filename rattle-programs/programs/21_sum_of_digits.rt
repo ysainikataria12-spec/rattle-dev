@@ -1,0 +1,15 @@
+#![dialect(Rust)]
+
+fn sum_digits(mut n: u64) -> u64 {
+    let mut total = 0u64;
+    while n > 0 {
+        total += n % 10;
+        n /= 10;
+    }
+    total
+}
+
+fn main() {
+    let n = 48291;
+    println!("Sum of digits of {} is {}", n, sum_digits(n));
+}

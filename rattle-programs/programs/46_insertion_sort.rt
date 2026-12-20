@@ -1,0 +1,17 @@
+#![dialect(Rust)]
+
+fn insertion_sort(xs: &mut [i32]) {
+    for i in 1..xs.len() {
+        let mut j = i;
+        while j > 0 && xs[j - 1] > xs[j] {
+            xs.swap(j - 1, j);
+            j -= 1;
+        }
+    }
+}
+
+fn main() {
+    let mut arr = [12, 5, 19, 2, 7];
+    insertion_sort(&mut arr);
+    println!("{:?}", arr);
+}

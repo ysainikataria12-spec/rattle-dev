@@ -1,0 +1,20 @@
+// Native Rattle Calculator: Modulus
+#![targets("x86_64-linux")]
+
+#[total]
+pub fn calc_mod(a: i64, b: i64) -> i64
+    requires { (b ≢ pos 0) × ¬((a ≡ neg 9223372036854775808) × (b ≡ neg 1)) }
+{
+    a % b
+}
+
+#[unconfined]
+fn main() {
+    let a: i64 = {{A}};
+    let b: i64 = {{B}};
+    if b == 0 {
+        println!("Error: modulus by zero");
+    } else {
+        println!("{}", calc_mod(a, b));
+    }
+}

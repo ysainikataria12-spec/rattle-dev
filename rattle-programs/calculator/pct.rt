@@ -1,0 +1,12 @@
+// Native Rattle Calculator: Percentage (a% of b)
+#![dialect(Rust)]
+
+fn calc_percentage(percent: f64, base: f64) -> f64 {
+    (percent / 100.0) * base
+}
+
+fn main() {
+    let a: f64 = {{A}} as f64;
+    let b: f64 = {{B}} as f64;
+    println!("{}", calc_percentage(a, b));
+}

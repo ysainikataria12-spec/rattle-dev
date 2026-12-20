@@ -1,0 +1,17 @@
+#![targets("x86_64-linux")]
+
+ghost { from native.List use get_elem? as item_at };
+
+#[total]
+pub fn checked_get(xs: &[u64], idx: usize) -> u64
+    requires { idx < length xs.now }
+    ensures { item_at xs.now idx ≡ Some result }
+{
+    xs[idx]
+}
+
+#[unconfined]
+fn main() {
+    let xs = [100u64, 200, 300, 400];
+    println!("slice[2] = {}", checked_get(&xs, 2));
+}

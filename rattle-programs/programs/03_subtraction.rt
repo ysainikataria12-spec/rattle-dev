@@ -1,0 +1,14 @@
+#![targets("x86_64-linux")]
+
+#[total]
+pub fn sub(a: u64, b: u64) -> u64
+    requires { b ≤ a }
+    ensures { result + b ≡ a }
+{
+    a - b
+}
+
+#[unconfined]
+fn main() {
+    println!("Difference: {}", sub(50, 32));
+}

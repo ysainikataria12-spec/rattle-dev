@@ -1,0 +1,13 @@
+#![targets("x86_64-linux")]
+
+#[total]
+pub fn max_two(x: u64, y: u64) -> u64
+    ensures { (x ≤ result) × (y ≤ result) × ((result ≡ x) ⊎ (result ≡ y)) }
+{
+    if x < y { y } else { x }
+}
+
+#[unconfined]
+fn main() {
+    println!("Largest: {}", max_two(44, 89));
+}

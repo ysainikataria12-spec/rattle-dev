@@ -1,0 +1,21 @@
+#![dialect(Rust)]
+
+fn bubble_sort(xs: &mut [i32]) {
+    let n = xs.len();
+    for i in 0..n {
+        let mut swapped = false;
+        for j in 0..(n - 1 - i) {
+            if xs[j] > xs[j + 1] {
+                xs.swap(j, j + 1);
+                swapped = true;
+            }
+        }
+        if !swapped { break; }
+    }
+}
+
+fn main() {
+    let mut arr = [5, 1, 9, 2, 8];
+    bubble_sort(&mut arr);
+    println!("{:?}", arr);
+}

@@ -1,0 +1,10 @@
+#![dialect(Rust)]
+
+fn main() {
+    let rows = 5;
+    for r in 1..=rows {
+        for _ in 0..(rows - r) { print!(" "); }
+        for _ in 0..(2 * r - 1) { print!("*"); }
+        println!();
+    }
+}

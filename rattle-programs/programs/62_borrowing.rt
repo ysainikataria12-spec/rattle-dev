@@ -1,0 +1,24 @@
+#![targets("x86_64-linux")]
+
+#[total]
+pub fn read_val(x: &u64) -> u64
+    ensures { result ≡ x.now }
+{
+    *x
+}
+
+#[total]
+pub fn increment(x: &mut u64)
+    requires { x.old < 18446744073709551615 }
+    ensures { x.new ≡ x.old + 1 }
+{
+    *x = *x + 1;
+}
+
+#[unconfined]
+fn main() {
+    let mut counter: u64 = 10;
+    let before = read_val(&counter);
+    increment(&mut counter);
+    println!("Counter: {} -> {}", before, counter);
+}

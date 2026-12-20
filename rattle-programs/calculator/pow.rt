@@ -1,0 +1,24 @@
+// Native Rattle Calculator: Integer Exponentiation (a^b)
+#![dialect(Rust)]
+
+fn calc_pow(mut base: i64, mut exp: u32) -> i64 {
+    let mut result: i64 = 1;
+    while exp > 0 {
+        if exp % 2 == 1 {
+            result *= base;
+        }
+        base *= base;
+        exp /= 2;
+    }
+    result
+}
+
+fn main() {
+    let a: i64 = {{A}};
+    let b: i64 = {{B}};
+    if b < 0 {
+        println!("Error: negative exponent not supported for integer pow");
+    } else {
+        println!("{}", calc_pow(a, b as u32));
+    }
+}

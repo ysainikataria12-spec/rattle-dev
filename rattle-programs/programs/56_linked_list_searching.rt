@@ -1,0 +1,25 @@
+#![dialect(Rust)]
+
+struct Node { val: i64, next: Option<Box<Node>> }
+
+fn search(head: &Option<Box<Node>>, target: i64) -> Option<usize> {
+    let mut cur = head.as_deref();
+    let mut idx = 0;
+    while let Some(n) = cur {
+        if n.val == target { return Some(idx); }
+        cur = n.next.as_deref();
+        idx += 1;
+    }
+    None
+}
+
+fn main() {
+    let head = Some(Box::new(Node {
+        val: 10,
+        next: Some(Box::new(Node {
+            val: 20,
+            next: Some(Box::new(Node { val: 30, next: None })),
+        })),
+    }));
+    println!("Found 30 at position {:?}", search(&head, 30));
+}

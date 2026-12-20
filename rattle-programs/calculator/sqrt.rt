@@ -1,0 +1,12 @@
+// Native Rattle Calculator: Square Root
+// In Plain Rattle, f64::sqrt requires non-negative non-NaN proof; Rust dialect permits checked runtime check.
+#![dialect(Rust)]
+
+fn main() {
+    let a: f64 = {{A}} as f64;
+    if a < 0.0 {
+        println!("Error: square root of negative number");
+    } else {
+        println!("{}", a.sqrt());
+    }
+}

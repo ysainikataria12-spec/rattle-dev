@@ -1,0 +1,15 @@
+#![dialect(Rust)]
+
+fn max_elem(xs: &[i64]) -> Option<i64> {
+    if xs.is_empty() { return None; }
+    let mut best = xs[0];
+    for &x in &xs[1..] {
+        if x > best { best = x; }
+    }
+    Some(best)
+}
+
+fn main() {
+    let arr = [12, 94, 33, 71, 8];
+    println!("Max element: {}", max_elem(&arr).unwrap());
+}

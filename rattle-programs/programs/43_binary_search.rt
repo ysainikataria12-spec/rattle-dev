@@ -1,0 +1,25 @@
+#![dialect(Rust)]
+
+fn binary_search(xs: &[i32], key: i32) -> Option<usize> {
+    let mut lo = 0usize;
+    let mut hi = xs.len();
+    while lo < hi {
+        let mid = lo + (hi - lo) / 2;
+        if xs[mid] == key {
+            return Some(mid);
+        } else if xs[mid] < key {
+            lo = mid + 1;
+        } else {
+            hi = mid;
+        }
+    }
+    None
+}
+
+fn main() {
+    let sorted = [3, 9, 14, 22, 37, 51, 88];
+    match binary_search(&sorted, 37) {
+        Some(i) => println!("Found 37 at index {}", i),
+        None => println!("Not found"),
+    }
+}

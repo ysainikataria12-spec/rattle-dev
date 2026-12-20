@@ -1,0 +1,44 @@
+#![targets("x86_64-linux")]
+
+use std::marker::Model;
+
+#[derive(Drop)]
+pub struct Even {
+    n: u8,
+    ghost even: { n % 2 ≡ 0 },
+}
+
+impl Model for Even {
+    ghost Value = { ℕ };
+    ghost Even = { λ n. n };
+}
+
+impl Even {
+    #[total]
+    pub fn zero() -> Even
+        ensures { result ≡ 0 }
+    {
+        Even { n: 0 }
+    }
+
+    #[total]
+    pub fn add_two(self) -> Even
+        requires { self < 254 }
+        ensures { result ≡ self + 2 }
+    {
+        Even { n: self.n + 2 }
+    }
+
+    #[total]
+    pub fn get(&self) -> u8
+        ensures { result ≡ self.now }
+    {
+        self.n
+    }
+}
+
+#[unconfined]
+fn main() {
+    let e = Even::zero().add_two().add_two();
+    println!("Even number: {}", e.get());
+}

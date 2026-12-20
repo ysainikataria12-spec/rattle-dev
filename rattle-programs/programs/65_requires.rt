@@ -1,0 +1,14 @@
+#![targets("x86_64-linux")]
+
+#[total]
+pub fn midpoint(lo: u64, hi: u64) -> u64
+    requires { lo ≤ hi }
+    ensures { (lo ≤ result) × (result ≤ hi) }
+{
+    lo + (hi - lo) / 2
+}
+
+#[unconfined]
+fn main() {
+    println!("Midpoint of (10, 20) = {}", midpoint(10, 20));
+}

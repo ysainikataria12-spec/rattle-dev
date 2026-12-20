@@ -1,0 +1,31 @@
+#![dialect(Rust)]
+
+struct Node { val: i64, next: Option<Box<Node>> }
+
+fn delete_first(head: &mut Option<Box<Node>>, target: i64) -> bool {
+    let mut cur = head;
+    while cur.is_some() {
+        if cur.as_ref().unwrap().val == target {
+            let removed = cur.take().unwrap();
+            *cur = removed.next;
+            return true;
+        }
+        cur = &mut cur.as_mut().unwrap().next;
+    }
+    false
+}
+
+fn main() {
+    let mut head = Some(Box::new(Node {
+        val: 10,
+        next: Some(Box::new(Node {
+            val: 20,
+            next: Some(Box::new(Node { val: 30, next: None })),
+        })),
+    }));
+    delete_first(&mut head, 20);
+    print!("After deleting 20: ");
+    let mut c = head.as_deref();
+    while let Some(n) = c { print!("{} -> ", n.val); c = n.next.as_deref(); }
+    println!("Nil");
+}

@@ -1,0 +1,16 @@
+#![dialect(Rust)]
+
+fn is_palindrome(n: u64) -> bool {
+    let mut orig = n;
+    let mut rev = 0u64;
+    while orig > 0 {
+        rev = rev * 10 + (orig % 10);
+        orig /= 10;
+    }
+    rev == n
+}
+
+fn main() {
+    let n = 12321;
+    println!("{} is {}a palindrome", n, if is_palindrome(n) { "" } else { "not " });
+}

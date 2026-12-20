@@ -1,0 +1,24 @@
+#![targets("x86_64-linux")]
+
+// Linear type: intentionally does NOT derive Drop or Copy!
+pub struct Ticket {
+    id: u64,
+}
+
+#[total]
+pub fn issue(id: u64) -> Ticket { Ticket { id } }
+
+#[total]
+pub fn redeem(ticket: Ticket) -> u64
+    ensures { result ≡ ticket.id }
+{
+    let Ticket { id } = ticket;
+    id
+}
+
+#[unconfined]
+fn main() {
+    let t = issue(7);
+    let id = redeem(t);
+    println!("Linear ticket #{} redeemed", id);
+}

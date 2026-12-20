@@ -1,0 +1,20 @@
+#![targets("x86_64-linux")]
+
+#[derive(Copy, Clone)]
+pub struct Point {
+    pub x: u32,
+    pub y: u32,
+}
+
+impl Point {
+    #[total]
+    pub fn dist_sq(&self) -> u64 {
+        (self.x as u64) * (self.x as u64) + (self.y as u64) * (self.y as u64)
+    }
+}
+
+#[unconfined]
+fn main() {
+    let p = Point { x: 3, y: 4 };
+    println!("Point({}, {}) dist^2 = {}", p.x, p.y, p.dist_sq());
+}

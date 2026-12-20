@@ -1,0 +1,12 @@
+#![dialect(Rust)]
+
+fn slice_sum(xs: &[i64]) -> i64 {
+    let mut total = 0;
+    for &x in xs { total += x; }
+    total
+}
+
+fn main() {
+    let arr = [10, 20, 30, 40, 50];
+    println!("Array sum: {}", slice_sum(&arr));
+}

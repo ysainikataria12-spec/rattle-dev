@@ -1,0 +1,14 @@
+#![targets("x86_64-linux")]
+
+#[total]
+pub fn swap_pair<A, B>(pair: (A, B)) -> (B, A)
+    ensures { (result.0 ≡ pair.1) × (result.1 ≡ pair.0) }
+{
+    (pair.1, pair.0)
+}
+
+#[unconfined]
+fn main() {
+    let p = swap_pair((42u64, 99u64));
+    println!("Swapped pair: ({}, {})", p.0, p.1);
+}

@@ -1,0 +1,21 @@
+#![dialect(Rust)]
+
+struct Node { val: i64, next: Option<Box<Node>> }
+
+fn push_back(head: &mut Option<Box<Node>>, val: i64) {
+    let mut cur = head;
+    while let Some(node) = cur {
+        cur = &mut node.next;
+    }
+    *cur = Some(Box::new(Node { val, next: None }));
+}
+
+fn main() {
+    let mut head: Option<Box<Node>> = None;
+    push_back(&mut head, 10);
+    push_back(&mut head, 20);
+    push_back(&mut head, 30);
+    let mut cur = head.as_deref();
+    while let Some(n) = cur { print!("{} -> ", n.val); cur = n.next.as_deref(); }
+    println!("Nil");
+}

@@ -1,0 +1,17 @@
+#![dialect(Rust)]
+
+struct Stack { items: Vec<i64> }
+
+impl Stack {
+    fn new() -> Self { Stack { items: Vec::new() } }
+    fn push(&mut self, v: i64) { self.items.push(v); }
+    fn pop(&mut self) -> Option<i64> { self.items.pop() }
+    fn peek(&self) -> Option<&i64> { self.items.last() }
+    fn len(&self) -> usize { self.items.len() }
+}
+
+fn main() {
+    let mut s = Stack::new();
+    s.push(10); s.push(20); s.push(30);
+    println!("Top: {:?}, Popped: {:?}, Len: {}", s.peek(), s.pop(), s.len());
+}

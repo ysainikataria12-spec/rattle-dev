@@ -1,0 +1,18 @@
+#![targets("x86_64-linux")]
+
+#[total]
+pub fn is_even(n: u64) -> bool
+    ensures { result ≡ eqb (n % 2) 0 }
+{
+    n % 2 == 0
+}
+
+#[unconfined]
+fn main() {
+    let n: u64 = 42;
+    if is_even(n) {
+        println!("{} is Even", n);
+    } else {
+        println!("{} is Odd", n);
+    }
+}

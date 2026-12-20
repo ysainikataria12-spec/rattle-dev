@@ -1,0 +1,27 @@
+#![targets("x86_64-linux")]
+
+ghost { from native.List use get_elem? as item_at };
+
+#[total]
+pub fn linear_search(items: &[u32], key: u32) -> Option<usize>
+    ensures hit { (i : ℕ) → result ≡ Some i → item_at items.now i ≡ Some key }
+    ensures miss { result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key }
+{
+    let mut i = 0;
+    while i < items.len() {
+        if items[i] == key {
+            return Some(i);
+        }
+        i += 1;
+    }
+    None
+}
+
+#[unconfined]
+fn main() {
+    let data = [10u32, 25, 31, 42, 88];
+    match linear_search(&data, 42) {
+        Some(idx) => println!("Found 42 at index {}", idx),
+        None => println!("Not found"),
+    }
+}

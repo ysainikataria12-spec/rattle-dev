@@ -1,0 +1,14 @@
+#![targets("x86_64-linux")]
+
+#[total]
+pub fn clamp(x: u64, lo: u64, hi: u64) -> u64
+    requires { lo ≤ hi }
+    ensures { (lo ≤ result) × (result ≤ hi) }
+{
+    if x < lo { lo } else if x > hi { hi } else { x }
+}
+
+#[unconfined]
+fn main() {
+    println!("clamp(150, 0, 100) = {}", clamp(150, 0, 100));
+}

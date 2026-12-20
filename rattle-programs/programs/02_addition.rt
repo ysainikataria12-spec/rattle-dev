@@ -1,0 +1,15 @@
+#![targets("x86_64-linux")]
+
+#[total]
+pub fn add(a: u64, b: u64) -> u64
+    requires { a + b < 18446744073709551616 }
+    ensures { result ≡ a + b }
+{
+    a + b
+}
+
+#[unconfined]
+fn main() {
+    let s = add(25, 32);
+    println!("Sum: {}", s);
+}

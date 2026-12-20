@@ -1,0 +1,15 @@
+#![targets("x86_64-linux")]
+
+#[total]
+pub fn sort_two(a: u64, b: u64) -> (u64, u64)
+    ensures ordered { result.0 ≤ result.1 }
+    ensures perm { ((result.0 ≡ a) × (result.1 ≡ b)) ⊎ ((result.0 ≡ b) × (result.1 ≡ a)) }
+{
+    if a <= b { (a, b) } else { (b, a) }
+}
+
+#[unconfined]
+fn main() {
+    let (x, y) = sort_two(45, 12);
+    println!("Sorted pair: ({}, {})", x, y);
+}

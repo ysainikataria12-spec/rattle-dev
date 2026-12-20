@@ -1,0 +1,16 @@
+// Native Rattle Calculator: Square
+#![targets("x86_64-linux")]
+
+#[total]
+pub fn calc_square(a: i64) -> i64
+    requires { (a *ℤ a ≤ℤ pos 9223372036854775807) }
+    ensures { result ≡ a *ℤ a }
+{
+    a * a
+}
+
+#[unconfined]
+fn main() {
+    let a: i64 = {{A}};
+    println!("{}", calc_square(a));
+}

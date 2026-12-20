@@ -1,0 +1,13 @@
+#![targets("x86_64-linux")]
+
+#[total]
+pub fn average_u8(a: u8, b: u8) -> u8 {
+    let (left, right) = (a / 2, b / 2);
+    prove! { left + right < 256 };
+    left + right
+}
+
+#[unconfined]
+fn main() {
+    println!("Half-sum(120, 200) = {}", average_u8(120, 200));
+}

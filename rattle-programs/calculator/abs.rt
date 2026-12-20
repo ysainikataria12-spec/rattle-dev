@@ -1,0 +1,16 @@
+// Native Rattle Calculator: Absolute Value
+#![targets("x86_64-linux")]
+
+#[total]
+pub fn calc_abs(a: i64) -> i64
+    requires { a ≢ neg 9223372036854775808 }
+    ensures { pos 0 ≤ℤ result }
+{
+    if a < 0 { -a } else { a }
+}
+
+#[unconfined]
+fn main() {
+    let a: i64 = {{A}};
+    println!("{}", calc_abs(a));
+}

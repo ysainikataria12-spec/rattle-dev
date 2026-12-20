@@ -1,0 +1,14 @@
+#![targets("x86_64-linux")]
+
+#[total]
+pub fn safe_mod(a: u64, b: u64) -> u64
+    requires { b > 0 }
+    ensures { (result ≡ a % b) × (result < b) }
+{
+    a % b
+}
+
+#[unconfined]
+fn main() {
+    println!("Remainder: {}", safe_mod(29, 8));
+}

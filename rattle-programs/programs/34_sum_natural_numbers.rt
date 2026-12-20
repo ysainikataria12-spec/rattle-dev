@@ -1,0 +1,9 @@
+#![dialect(Rust)]
+
+fn main() {
+    let n: u64 = 100;
+    let mut sum = 0u64;
+    for i in 1..=n { sum += i; }
+    let formula = n * (n + 1) / 2;
+    println!("Loop sum: {} | Formula: {}", sum, formula);
+}

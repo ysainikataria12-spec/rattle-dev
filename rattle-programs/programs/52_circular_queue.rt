@@ -1,0 +1,36 @@
+#![dialect(Rust)]
+
+struct RingQueue {
+    buf: [i64; 4],
+    head: usize,
+    len: usize,
+}
+
+impl RingQueue {
+    fn new() -> Self { RingQueue { buf: [0; 4], head: 0, len: 0 } }
+    fn enqueue(&mut self, v: i64) -> bool {
+        if self.len == self.buf.len() { return false; }
+        let tail = (self.head + self.len) % self.buf.len();
+        self.buf[tail] = v;
+        self.len += 1;
+        true
+    }
+    fn dequeue(&mut self) -> Option<i64> {
+        if self.len == 0 { return None; }
+        let v = self.buf[self.head];
+        self.head = (self.head + 1) % self.buf.len();
+        self.len -= 1;
+        Some(v)
+    }
+    fn front(&self) -> Option<i64> {
+        if self.len == 0 { None } else { Some(self.buf[self.head]) }
+    }
+}
+
+fn main() {
+    let mut rq = RingQueue::new();
+    rq.enqueue(10); rq.enqueue(20); rq.enqueue(30);
+    let first = rq.dequeue();
+    rq.enqueue(40);
+    println!("Dequeued {:?} -> Front {:?}", first, rq.front());
+}

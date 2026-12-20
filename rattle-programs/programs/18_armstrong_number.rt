@@ -1,0 +1,23 @@
+#![dialect(Rust)]
+
+fn is_armstrong(n: u64) -> bool {
+    let mut digits = 0u32;
+    let mut t = n;
+    while t > 0 { digits += 1; t /= 10; }
+    if digits == 0 { return n == 0; }
+    let mut sum = 0u64;
+    let mut x = n;
+    while x > 0 {
+        let d = x % 10;
+        let mut p = 1u64;
+        for _ in 0..digits { p *= d; }
+        sum += p;
+        x /= 10;
+    }
+    sum == n
+}
+
+fn main() {
+    let n = 153;
+    println!("{} is {}Armstrong number", n, if is_armstrong(n) { "an " } else { "not an " });
+}

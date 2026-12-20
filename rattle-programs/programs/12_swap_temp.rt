@@ -1,0 +1,19 @@
+#![targets("x86_64-linux")]
+
+#[total]
+pub fn swap_temp(a: &mut u64, b: &mut u64)
+    ensures { (a.new ≡ b.old) × (b.new ≡ a.old) }
+{
+    let tmp = *a;
+    *a = *b;
+    *b = tmp;
+}
+
+#[unconfined]
+fn main() {
+    let mut a: u64 = 10;
+    let mut b: u64 = 20;
+    print!("Before: a={}, b={} | ", a, b);
+    swap_temp(&mut a, &mut b);
+    println!("After: a={}, b={}", a, b);
+}

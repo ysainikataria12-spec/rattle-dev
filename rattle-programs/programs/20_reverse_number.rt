@@ -1,0 +1,15 @@
+#![dialect(Rust)]
+
+fn reverse_num(mut n: u64) -> u64 {
+    let mut rev = 0u64;
+    while n > 0 {
+        rev = rev * 10 + (n % 10);
+        n /= 10;
+    }
+    rev
+}
+
+fn main() {
+    let n = 98765;
+    println!("Reverse of {} is {}", n, reverse_num(n));
+}

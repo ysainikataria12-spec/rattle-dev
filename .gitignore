@@ -1,0 +1,5 @@
+# Exclude huge cloned upstream repo (users clone anthropics/rattle separately for Linux bootstrap)
+rattle-upstream/
+node_modules/
+.DS_Store
+*.log
