@@ -934,48 +934,57 @@ function boot() {
     }
   });
 
-  // Auto-hide top navbar on scroll down, reveal smoothly on scroll up (works on all desktop, tablet & mobile devices)
+  // Instant auto-hide top navbar on ANY scroll down (scrollbar drag, wheel, touch, PageDown/ArrowDown/Space), reveal on scroll up
   const navbarEl = document.querySelector('.navbar');
   const drawerEl = document.getElementById('mobile-drawer');
   const getScrollTop = () => Math.max(window.scrollY || 0, document.documentElement.scrollTop || 0, document.body.scrollTop || 0);
   let lastScrollY = getScrollTop();
 
+  const hideNav = () => {
+    navbarEl?.classList.add('nav-hidden');
+    drawerEl?.classList.remove('open');
+  };
+  const showNav = () => {
+    navbarEl?.classList.remove('nav-hidden');
+  };
+
   const onScrollChange = () => {
     const y = getScrollTop();
-    const delta = y - lastScrollY;
-    if (y <= 24) {
-      navbarEl?.classList.remove('nav-hidden');
-    } else if (delta > 3 && y > 40) {
-      navbarEl?.classList.add('nav-hidden');
-      drawerEl?.classList.remove('open');
-    } else if (delta < -3) {
-      navbarEl?.classList.remove('nav-hidden');
+    if (y <= 2) {
+      showNav();
+    } else if (y > lastScrollY) {
+      hideNav();
+    } else if (y < lastScrollY) {
+      showNav();
     }
     lastScrollY = y;
   };
   window.addEventListener('scroll', onScrollChange, { passive: true });
-  document.addEventListener('scroll', onScrollChange, { passive: true });
+  document.addEventListener('scroll', onScrollChange, { passive: true, capture: true });
+
   window.addEventListener('wheel', (e) => {
-    const y = getScrollTop();
-    if (e.deltaY > 4 && y > 20) {
-      navbarEl?.classList.add('nav-hidden');
-      drawerEl?.classList.remove('open');
-    } else if (e.deltaY < -4) {
-      navbarEl?.classList.remove('nav-hidden');
-    }
+    if (e.deltaY > 0) hideNav();
+    else if (e.deltaY < 0) showNav();
   }, { passive: true });
+
   let touchStartY = 0;
   window.addEventListener('touchstart', (e) => { touchStartY = e.touches[0]?.clientY ?? 0; }, { passive: true });
   window.addEventListener('touchmove', (e) => {
     const cy = e.touches[0]?.clientY ?? touchStartY;
     const diff = touchStartY - cy;
-    if (diff > 14 && getScrollTop() > 20) {
-      navbarEl?.classList.add('nav-hidden');
-      drawerEl?.classList.remove('open');
-    } else if (diff < -14) {
-      navbarEl?.classList.remove('nav-hidden');
-    }
+    if (diff > 6) { hideNav(); touchStartY = cy; }
+    else if (diff < -6) { showNav(); touchStartY = cy; }
   }, { passive: true });
+
+  window.addEventListener('keydown', (e) => {
+    const tag = (e.target?.tagName || '').toLowerCase();
+    if (tag === 'input' || tag === 'textarea' || e.target?.isContentEditable) return;
+    if (e.key === 'PageDown' || (e.key === ' ' && !e.shiftKey) || (e.key === 'ArrowDown' && state.route !== 'home')) {
+      hideNav();
+    } else if (e.key === 'PageUp' || e.key === 'Home' || (e.key === 'ArrowUp' && state.route !== 'home')) {
+      showNav();
+    }
+  });
 
   // Seed initial History API state so Back/Forward never loses Home or closes the tab
   const initialRoute = parseRouteFromLocation();
