@@ -8,12 +8,16 @@ const state = {
   calculatorOps: CALCULATOR_OPS,
   selectedCategory: 'All',
   searchQuery: '',
+  selectedProgramId: null,
+  activeTutorialId: 1,
   selectedCalcOp: 'add',
   calcHistory: [],
   buildHistory: [],
   activeResultPanel: 'program',
   lastResponse: null,
   monacoEditor: null,
+  internalNavDepth: 0,
+  routeCache: {},
   code: `#![targets("x86_64-linux")]
 
 // Native Rattle example with AnTT contracts
@@ -219,39 +223,193 @@ function initHalftoneSky() {
   requestAnimationFrame(draw);
 }
 
-// ---------------- ROUTER ----------------
-function setRoute(route) {
-  const valid = ['home', 'learn', 'compiler', 'calculator', 'programs', 'datastructures', 'verification', 'performance', 'docs'];
-  const target = valid.includes(route) ? route : 'home';
+// ---------------- WATER BALLOON BURST EFFECT ----------------
+function triggerWaterBalloonBurst(btn, onDone) {
+  if (!btn || btn.classList.contains('bursting')) { onDone(); return; }
+  const rect = btn.getBoundingClientRect();
+  const cx = rect.left + rect.width / 2;
+  const cy = rect.top + rect.height / 2;
+
+  btn.classList.add('bursting');
+
+  // Expanding water splash ring
+  const ring = document.createElement('div');
+  ring.className = 'splash-ring';
+  ring.style.left = `${cx}px`;
+  ring.style.top = `${cy}px`;
+  ring.style.width = `${Math.max(rect.width, 60)}px`;
+  ring.style.height = `${Math.max(rect.width, 60)}px`;
+  document.body.appendChild(ring);
+  setTimeout(() => ring.remove(), 460);
+
+  // 22 physics-driven water droplets bursting outward
+  const palette = ['#ffffff', '#7df9ff', '#9be08f', '#bde0fe', '#d8b4fe'];
+  const drops = [];
+  for (let i = 0; i < 22; i++) {
+    const el = document.createElement('div');
+    el.className = 'water-drop';
+    const size = 6 + Math.random() * 9;
+    el.style.width = `${size}px`;
+    el.style.height = `${size}px`;
+    el.style.background = palette[i % palette.length];
+    document.body.appendChild(el);
+
+    const angle = (Math.PI * 2 * i) / 22 + (Math.random() - 0.5) * 0.35;
+    const speed = 4.5 + Math.random() * 7.5;
+    drops.push({
+      el, x: cx, y: cy,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed - 2.2,
+      life: 1, rot: (angle * 180) / Math.PI
+    });
+  }
+
+  function stepDrops() {
+    let alive = false;
+    for (const d of drops) {
+      d.x += d.vx;
+      d.y += d.vy;
+      d.vy += 0.34; // gravity
+      d.life -= 0.042;
+      if (d.life > 0) {
+        alive = true;
+        d.el.style.left = `${d.x}px`;
+        d.el.style.top = `${d.y}px`;
+        d.el.style.opacity = d.life.toFixed(2);
+        d.el.style.transform = `translate(-50%, -50%) rotate(${d.rot}deg) scale(${d.life.toFixed(2)})`;
+      } else if (d.el.parentNode) {
+        d.el.remove();
+      }
+    }
+    if (alive) requestAnimationFrame(stepDrops);
+  }
+  requestAnimationFrame(stepDrops);
+
+  setTimeout(() => {
+    btn.classList.remove('bursting');
+    onDone();
+  }, 310);
+}
+
+// ---------------- HISTORY API SPA ROUTER (Back / Forward / State Preservation) ----------------
+const VALID_ROUTES = ['home', 'learn', 'compiler', 'calculator', 'programs', 'datastructures', 'verification', 'performance', 'docs'];
+
+function parseRouteFromLocation() {
+  const raw = (window.location.hash || '').replace(/^#\/?/, '').split('?')[0].toLowerCase();
+  return VALID_ROUTES.includes(raw) ? raw : 'home';
+}
+
+function captureCurrentPageState() {
+  const snap = {
+    route: state.route,
+    scrollY: window.scrollY || 0,
+    selectedCategory: state.selectedCategory,
+    searchQuery: state.searchQuery,
+    selectedProgramId: state.selectedProgramId,
+    activeTutorialId: state.activeTutorialId,
+    activeResultPanel: state.activeResultPanel,
+    selectedCalcOp: state.selectedCalcOp
+  };
+  state.routeCache[state.route] = snap;
+  return snap;
+}
+
+function renderRouteView(target, restoreSnap = null) {
   state.route = target;
-  window.location.hash = target;
 
   document.querySelectorAll('.view').forEach((v) => v.classList.toggle('active', v.id === `view-${target}`));
   document.querySelectorAll('[data-route]').forEach((b) => {
-    if (b.tagName === 'BUTTON') b.classList.toggle('active', b.dataset.route === target);
+    if (b.tagName === 'BUTTON' && !b.classList.contains('balloon-btn')) {
+      b.classList.toggle('active', b.dataset.route === target);
+    }
   });
   document.getElementById('mobile-drawer').classList.remove('open');
-  window.scrollTo({ top: 0, behavior: 'instant' });
+
+  // Restore saved UI state when navigating via Back/Forward
+  const snap = restoreSnap || state.routeCache[target];
+  if (snap) {
+    if (target === 'programs') {
+      state.selectedCategory = snap.selectedCategory || 'All';
+      state.searchQuery = snap.searchQuery || '';
+      const searchEl = document.getElementById('prog-search');
+      if (searchEl) searchEl.value = state.searchQuery;
+      renderPrograms();
+      if (snap.selectedProgramId) showProgramDetail(snap.selectedProgramId, false);
+      else document.getElementById('prog-detail-wrap').style.display = 'none';
+    } else if (target === 'learn' && snap.activeTutorialId) {
+      renderTutorials(snap.activeTutorialId);
+    } else if (target === 'compiler' && snap.activeResultPanel) {
+      selectResultPanel(snap.activeResultPanel);
+    } else if (target === 'calculator' && snap.selectedCalcOp) {
+      state.selectedCalcOp = snap.selectedCalcOp;
+      renderCalculator();
+    }
+  }
 
   if (target === 'compiler' && state.monacoEditor) {
     setTimeout(() => state.monacoEditor.layout(), 50);
   }
   if (target === 'performance') refreshTelemetry();
+
+  const targetScrollY = restoreSnap ? (restoreSnap.scrollY || 0) : 0;
+  requestAnimationFrame(() => window.scrollTo({ top: targetScrollY, behavior: 'instant' }));
 }
 
+function setRoute(route, { push = true, restoreSnap = null } = {}) {
+  const target = VALID_ROUTES.includes(route) ? route : 'home';
+
+  if (push) {
+    if (target === state.route) {
+      document.getElementById('mobile-drawer').classList.remove('open');
+      return;
+    }
+    // Save current page state into the current history entry before pushing next
+    const prevSnap = captureCurrentPageState();
+    try { history.replaceState(prevSnap, '', `#${state.route}`); } catch {}
+
+    state.internalNavDepth += 1;
+    const nextSnap = { route: target, scrollY: 0 };
+    try { history.pushState(nextSnap, '', `#${target}`); } catch { window.location.hash = target; }
+  }
+
+  renderRouteView(target, restoreSnap);
+}
+
+// Handle browser Back & Forward buttons cleanly without ever closing the site
+window.addEventListener('popstate', (e) => {
+  const snap = e.state && VALID_ROUTES.includes(e.state.route) ? e.state : null;
+  const target = snap ? snap.route : parseRouteFromLocation();
+  if (state.internalNavDepth > 0) state.internalNavDepth -= 1;
+  renderRouteView(target, snap || state.routeCache[target] || { route: target, scrollY: 0 });
+});
+
 document.addEventListener('click', (e) => {
+  // Handle in-app Back button
+  const backBtn = e.target.closest('[data-back]');
+  if (backBtn) {
+    e.preventDefault();
+    if (state.internalNavDepth > 0) history.back();
+    else setRoute('home', { push: true });
+    return;
+  }
+
+  // Never hijack external links
+  const link = e.target.closest('a[href]');
+  if (link && /^https?:\/\//i.test(link.getAttribute('href'))) return;
+
   const el = e.target.closest('[data-route]');
   if (el) {
     e.preventDefault();
-    setRoute(el.dataset.route);
+    const dest = el.dataset.route;
+    if (el.dataset.balloon === 'true') {
+      triggerWaterBalloonBurst(el, () => setRoute(dest, { push: true }));
+    } else {
+      setRoute(dest, { push: true });
+    }
   }
 });
 document.getElementById('hamburger').addEventListener('click', () => {
   document.getElementById('mobile-drawer').classList.toggle('open');
-});
-window.addEventListener('hashchange', () => {
-  const h = window.location.hash.replace('#', '');
-  if (h && h !== state.route) setRoute(h);
 });
 
 // ---------------- CLIENT-SIDE METRICS ----------------
@@ -503,9 +661,10 @@ function renderPrograms() {
   `).join('');
 }
 
-function showProgramDetail(id) {
+function showProgramDetail(id, scrollInto = true) {
   const p = state.programs.find((x) => x.id === Number(id));
   if (!p) return;
+  state.selectedProgramId = p.id;
   const wrap = document.getElementById('prog-detail-wrap');
   wrap.style.display = 'block';
   wrap.innerHTML = `
@@ -540,7 +699,7 @@ function showProgramDetail(id) {
       </div>
     </div>
   `;
-  wrap.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  if (scrollInto) wrap.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
   const runNow = () => {
     const out = document.getElementById('pd-live-out');
@@ -550,7 +709,7 @@ function showProgramDetail(id) {
       ? `${r.programOutput.trim()}\n\n[Compile: ${r.timings.compilationMs} ms · Exec: ${r.timings.executionMs} ms · ${r.verification.message}]`
       : `Error (${r.status}):\n${r.errors.join('\n')}`;
   };
-  document.getElementById('pd-close').onclick = () => { wrap.style.display = 'none'; };
+  document.getElementById('pd-close').onclick = () => { state.selectedProgramId = null; wrap.style.display = 'none'; };
   document.getElementById('pd-open-ide').onclick = () => { setEditorCode(p.code); setRoute('compiler'); runIdeAction('run'); };
   document.getElementById('pd-run').onclick = runNow;
   runNow();
@@ -572,6 +731,7 @@ function renderVerification() {
 }
 
 function renderTutorials(activeId = 1) {
+  state.activeTutorialId = activeId;
   document.getElementById('tut-list').innerHTML = TUTORIALS.map((t) => `
     <button class="tut-item ${t.id === activeId ? 'active' : ''}" data-tut="${t.id}">
       <span class="mono" style="opacity:0.6;margin-right:6px;">${String(t.id).padStart(2, '0')}</span>${t.title}
@@ -773,8 +933,12 @@ function boot() {
     }
   });
 
-  const initialHash = window.location.hash.replace('#', '');
-  if (initialHash) setRoute(initialHash);
+  // Seed initial History API state so Back/Forward never loses Home or closes the tab
+  const initialRoute = parseRouteFromLocation();
+  try {
+    history.replaceState({ route: initialRoute, scrollY: 0 }, '', `#${initialRoute}`);
+  } catch {}
+  renderRouteView(initialRoute, { route: initialRoute, scrollY: 0 });
 }
 
 boot();

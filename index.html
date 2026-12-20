@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:ital,wght@0,300..800;1,300..800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=5" />
+  <link rel="stylesheet" href="./styles.css?v=6" />
 </head>
 <body>
   <!-- Lio Studio Cobalt Sky + Live Halftone Dot-Matrix Canvas -->
@@ -70,9 +70,9 @@
         <p class="lio-center-sub" id="lio-hero-sub">
           An interactive playground and learning studio for Anthropic’s Rattle language — running 72 native programs, contracts, and a live AST engine directly in your browser.
         </p>
-        <div style="display:flex;gap:10px;margin-top:20px;pointer-events:auto;flex-wrap:wrap;justify-content:center;">
-          <button class="btn-primary" data-route="compiler">Launch compiler</button>
-          <button class="btn-secondary" data-route="programs">Browse 72 programs</button>
+        <div class="lio-cta-row">
+          <button class="btn-primary balloon-btn" data-route="compiler" data-balloon="true">Launch compiler</button>
+          <button class="btn-secondary balloon-btn" data-route="programs" data-balloon="true">Browse 72 programs</button>
         </div>
       </div>
 
@@ -114,6 +114,7 @@
   <section class="view" id="view-compiler">
     <div class="container">
       <div class="page-header">
+        <button class="back-chip" data-back="true">← Back</button>
         <div class="eyebrow">Rattle workspace</div>
         <h1 class="page-title">Compiler &amp; contract studio</h1>
         <p class="page-sub">Write Plain Rattle contracts or Rust-dialect programs and execute them immediately in your browser.</p>
@@ -153,6 +154,7 @@
   <section class="view" id="view-calculator">
     <div class="container">
       <div class="page-header">
+        <button class="back-chip" data-back="true">← Back</button>
         <div class="eyebrow">Native Rattle arithmetic</div>
         <h1 class="page-title">Rattle calculator</h1>
         <p class="page-sub">Each operation builds a genuine `.rt` program with contracts and executes it through the live Rattle AST engine.</p>
@@ -200,6 +202,7 @@
   <section class="view" id="view-programs">
     <div class="container">
       <div class="page-header">
+        <button class="back-chip" data-back="true">← Back</button>
         <div class="eyebrow">72 native examples</div>
         <h1 class="page-title">Program library</h1>
         <p class="page-sub">Click any program to inspect its native Rattle source and run it immediately in your browser.</p>
@@ -217,6 +220,7 @@
   <section class="view" id="view-datastructures">
     <div class="container">
       <div class="page-header">
+        <button class="back-chip" data-back="true">← Back</button>
         <div class="eyebrow">Systems collections</div>
         <h1 class="page-title">Data structures</h1>
         <p class="page-sub">Stacks, queues, ring buffers, linked lists, and generic linear-aware collections (`T: Drop`) in native Rattle.</p>
@@ -229,6 +233,7 @@
   <section class="view" id="view-verification">
     <div class="container">
       <div class="page-header">
+        <button class="back-chip" data-back="true">← Back</button>
         <div class="eyebrow">AnTT contracts &amp; invariants</div>
         <h1 class="page-title">Formal verification</h1>
         <p class="page-sub">Explore `requires`, `ensures`, `ghost` type invariants, `impl Model`, and `prove!` obligations.</p>
@@ -241,6 +246,7 @@
   <section class="view" id="view-performance">
     <div class="container">
       <div class="page-header">
+        <button class="back-chip" data-back="true">← Back</button>
         <div class="eyebrow">High-resolution browser telemetry</div>
         <h1 class="page-title">Performance</h1>
         <p class="page-sub">Live compile and execution timings measured via `performance.now()` on every run.</p>
@@ -264,6 +270,7 @@
   <section class="view" id="view-learn">
     <div class="container">
       <div class="page-header">
+        <button class="back-chip" data-back="true">← Back</button>
         <div class="eyebrow">22 lessons</div>
         <h1 class="page-title">Learn Rattle</h1>
         <p class="page-sub">Beginner-to-advanced curriculum grounded in the official Anthropic Rattle repository docs.</p>
@@ -279,6 +286,7 @@
   <section class="view" id="view-docs">
     <div class="container">
       <div class="page-header">
+        <button class="back-chip" data-back="true">← Back</button>
         <div class="eyebrow">Architecture &amp; deployment</div>
         <h1 class="page-title">Documentation</h1>
         <p class="page-sub">Repository analysis, client-side engine overview, and one-step GitHub Pages deployment.</p>
@@ -289,6 +297,6 @@
   </section>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.52.2/min/vs/loader.min.js"></script>
-  <script type="module" src="./app.js?v=8"></script>
+  <script type="module" src="./app.js?v=9"></script>
 </body>
 </html>
